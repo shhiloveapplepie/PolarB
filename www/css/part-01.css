@@ -1,0 +1,131 @@
+/* =========================================================
+   POLARB MUSIC — REFINED DESIGN SYSTEM
+   Premium / Minimal / Responsive / Performance-conscious
+========================================================= */
+
+/* =========================
+   01. DESIGN TOKENS
+========================= */
+
+:root {
+  color-scheme: dark;
+  --bg: #090d12;
+  --surface: #111821;
+  --surface2: #18232d;
+  --surface3: #23313d;
+  --text: #f2f5f7;
+  --muted: #9baab5;
+  --subtle: #6f818e;
+  --line: #ffffff0d;
+  --accent: #a9a0ff;
+  --accent2: #8278ed;
+  --coral: #ff958a;
+  --wash: #a9a0ff17;
+  --dock: #101820f2;
+  --header: #0a1017ed;
+  --shadow: 0 12px 35px #00000020, 0 2px 8px #00000012;
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 21px;
+  --radius-xl: 28px;
+  --ease: cubic-bezier(.2,.75,.25,1);
+  --fast: 150ms;
+  --normal: 220ms;
+  --page-padding: clamp(17px, 4vw, 54px);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface2: #f0f2f6;
+  --surface3: #e6eaf0;
+  --text: #18212b;
+  --muted: #74818d;
+  --subtle: #9aa5ae;
+  --line: #1c2b3a12;
+  --accent: #7667db;
+  --accent2: #5e50c2;
+  --coral: #e77e79;
+  --wash: #7667db13;
+  --dock: #fffffff2;
+  --header: #f5f7faed;
+  --shadow: 0 12px 35px #25354a0a, 0 2px 8px #25354a08;
+}
+
+/* =========================
+   02. GLOBAL RESET
+========================= */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; height: 100dvh;
+  margin: 0; overflow: hidden; overscroll-behavior: none;
+}
+body {
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font-family: "DM Sans", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input { font: inherit; }
+button { color: inherit; cursor: pointer; border: 0; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, .music-card:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 4px;
+}
+svg { width: 19px; height: 19px; display: block; flex: none; }
+.icon-btn svg, .nav-btn svg { width: 19px; height: 19px; }
+img { -webkit-user-drag: none; }
+
+/* =========================
+   03. SHARED LAYOUT
+========================= */
+
+.shell { width: min(1400px, 100%); margin-inline: auto; padding-inline: var(--page-padding); }
+.topbar {
+  height: 66px; flex: 0 0 66px; z-index: 30;
+  background: var(--header); border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
+.topbar-inner { height: 100%; display: flex; align-items: center; gap: 14px; }
+.brand { font: 900 25px "Outfit", sans-serif; letter-spacing: -1.4px; white-space: nowrap; }
+.brand span { color: var(--accent); }
+
+/* =========================
+   04. SEARCH
+========================= */
+
+.searchbox {
+  height: 44px; display: flex; align-items: center; gap: 10px;
+  flex: 1; min-width: 0; padding-inline: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  transition: border-color var(--normal), box-shadow var(--normal), background var(--normal);
+}
+.searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
+.searchbox > svg { color: var(--muted); }
+.searchbox input {
+  flex: 1; min-width: 0; border: 0; outline: 0;
+  background: transparent; color: var(--text); font-size: 13px;
+}
+.searchbox input::placeholder { color: var(--subtle); }
+.search-submit {
+  width: 34px; height: 34px; display: grid; place-items: center; flex: none;
+  background: var(--accent); color: #151322; border-radius: 10px;
+  transition: transform var(--fast), filter var(--fast);
+}
+.search-submit:active { transform: scale(.92); }
+.search-submit svg { color: #151322; }
+
+/* =========================
+   05. ICON BUTTONS
+========================= */
+
+.icon-btn {
+  width: 42px; height: 42px; display: grid; place-items: center; flex: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
+  color: var(--muted);
+  transition: background var(--normal), color var(--normal), transform var(--fast), border-color var(--normal);
+}
+.icon-btn:active, .nav-btn:active { transform: scale(.94); }
