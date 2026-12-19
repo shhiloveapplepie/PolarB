@@ -80,7 +80,7 @@ function rankResults(items, query) {
    ARTWORK
    ========================================= */
 
-function bindArtwork(img, track) {
+function bindArtwork(img, track, preserveCurrent = false) {
   const candidates = [];
   if (track?.thumb) candidates.push(safeImage(track.thumb));
   if (track?.fallbackThumb) candidates.push(track.fallbackThumb);
@@ -92,15 +92,44 @@ function bindArtwork(img, track) {
   }
 
   const unique = [...new Set(candidates.filter(url => url && url !== FALLBACK_ART))];
+  const requestId = Number(img.dataset.artworkRequest || 0) + 1;
+  img.dataset.artworkRequest = String(requestId);
+  img.loading = preserveCurrent ? "eager" : "lazy";
+  img.decoding = "async";
+  img.onerror = null;
+
+  // Player artwork is swapped only after the new image has loaded. This keeps
+  // the previous cover visible while the next one is downloading and prevents
+  // stale image requests from replacing a newer track's artwork.
+  if (preserveCurrent) {
+    const choices = [...unique, FALLBACK_ART];
+    let index = 0;
+    const loadNext = () => {
+      if (img.dataset.artworkRequest !== String(requestId)) return;
+      const candidate = choices[index++];
+      if (!candidate) return;
+      const loader = new Image();
+      loader.decoding = "async";
+      loader.onload = () => {
+        if (img.dataset.artworkRequest !== String(requestId)) return;
+        img.src = loader.src;
+        img.classList.add("artwork-ready");
+      };
+      loader.onerror = loadNext;
+      loader.src = candidate;
+    };
+    loadNext();
+    return;
+  }
+
   let index = 0;
   img.onerror = () => {
+    if (img.dataset.artworkRequest !== String(requestId)) return;
     index++;
     if (index < unique.length) img.src = unique[index];
     else { img.onerror = null; img.src = FALLBACK_ART; }
   };
   img.src = unique[0] || FALLBACK_ART;
-  img.loading = "lazy";
-  img.decoding = "async";
 }
 
 function isCurrent(track) {
