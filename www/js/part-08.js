@@ -44,8 +44,8 @@ function setTrackInfo(track) {
   $("dockArtist").textContent = track.artist;
   $("bigTitle").textContent = track.title;
   $("bigArtist").textContent = track.artist;
-  bindArtwork($("dockCover"), track);
-  bindArtwork($("bigCover"), track);
+  bindArtwork($("dockCover"), track, true);
+  bindArtwork($("bigCover"), track, true);
   $("totalTime").textContent = formatTime(track.duration);
   $("currentTime").textContent = "0:00";
   $("dockProgress").style.width = "0%";
