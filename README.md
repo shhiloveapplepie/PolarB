@@ -1,14 +1,25 @@
 # PolarB
 
-A hybrid Android music player built with HTML, CSS, JavaScript, Capacitor, and Kotlin.
+PolarB is a hybrid Android music player. Its current web player is built with HTML, CSS, and JavaScript, and the Android shell is generated with Capacitor.
 
-## Project direction
+## Project layout
 
-- Web UI: `www/`
-- Android native layer: `android/` (generated with Capacitor)
-- App ID: `app.polarb.music`
+- `www/index.html` — app UI and page structure
+- `www/css/part-*.css` — design system, player, responsive styles
+- `www/js/part-*.js` — search, InnerTube parsing, player, queue, library, and settings logic
+- `android/` — generated Capacitor Android project (created during the cloud build)
+- `.github/workflows/build-android.yml` — GitHub Actions APK build
+
+## App identity
+
 - App name: `PolarB`
-- Build system: GitHub Actions
+- Application ID: `app.polarb.music`
+- Version: `1.0.0`
+- Build target: Android debug APK
+
+## Build from GitHub
+
+Push to `main` or manually run **PolarB Android Build** from the Actions tab. The workflow installs Node.js and Java, generates the Capacitor Android project, syncs `www/`, builds the debug APK, and uploads it as an artifact.
 
 ## Local development
 
@@ -22,15 +33,17 @@ cd android
 ./gradlew assembleDebug
 ```
 
-## Android build
+## Current player capabilities
 
-The GitHub Actions workflow builds a debug APK and uploads it as an artifact.
+- YouTube Music search through the configured Worker
+- Embedded YouTube IFrame playback
+- Song/video result filtering and ranking
+- Mini-player and expanded player
+- Queue, liked songs, listening history, and playlists
+- Light, dark, and system themes
 
-## Planned native capabilities
+PolarB keeps the existing Worker endpoint and migrates the old `fuckit_*` local-storage keys when reading saved likes, history, playlists, and theme preference.
 
-- Android media session and media notification
-- Background audio service using AndroidX Media3
-- Local audio access
-- Native back handling and system bar styling
+## Native roadmap
 
-The web player and native Android playback engine will be integrated incrementally. Embedded YouTube playback is separate from native background playback.
+The current embedded YouTube player is not native background playback. Android media notifications, a Media3 playback service for permitted local/direct audio sources, local media access, and native back handling are planned as separate native integrations. Do not route YouTube IFrame playback through an extracted audio stream.
