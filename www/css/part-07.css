@@ -1,0 +1,45 @@
+/* =========================
+   22. RESPONSIVE — MOBILE
+========================= */
+
+@media (max-width: 520px) {
+  .topbar { height: 62px; flex-basis: 62px; }
+  .topbar-inner { gap: 9px; }
+  .brand { font-size: 22px; }
+  .searchbox { height: 41px; padding-inline: 9px; gap: 7px; }
+  .searchbox input { font-size: 16px; }
+  .icon-btn { width: 38px; height: 38px; }
+  .page { padding-top: 17px; }
+  .hero { min-height: 225px; padding: 25px 21px; border-radius: 22px; }
+  .hero h1 { font-size: clamp(37px, 10.5vw, 51px); letter-spacing: -2px; }
+  .section { margin-top: 28px; }
+  .section-heading { font-size: 23px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .music-card { padding: 8px; border-radius: 14px; }
+  .track-name { font-size: 11px; }
+  .track-artist { font-size: 10px; }
+  .mini-player { height: 65px; flex-basis: 65px; margin: 0 9px 7px; padding: 7px 9px; }
+  .mini-cover { width: 43px; height: 43px; }
+  .mini-play { width: 39px; height: 39px; }
+  .bottom-nav { height: 62px; flex-basis: calc(62px + env(safe-area-inset-bottom)); }
+  .nav-btn { height: 49px; }
+  .expanded { padding-inline: 17px; }
+  .expanded-cover { width: min(74vw, 290px); }
+  .big-title { font-size: 21px; }
+}
+
+/* =========================
+   23. ACCESSIBILITY
+========================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .music-card:hover { transform: translateY(-3px); border-color: #a9a0ff55; }
+  .music-card:hover .art img { transform: scale(1.035); }
+  .music-card:hover .art-play { opacity: 1; transform: translateY(0); }
+  .icon-btn:hover { color: var(--accent); background: var(--surface2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important; animation: none !important; transition: none !important;
+  }
+}
