@@ -485,3 +485,18 @@ html[data-theme="light"] { --quiet:#657980; }
     transition:none !important;
   }
 }
+
+/* Search-row play affordance stays anchored inside its artwork tile. */
+#songsGrid .art-play, #videosGrid .art-play {
+  position:absolute;
+  right:5px;
+  bottom:5px;
+  width:30px;
+  height:30px;
+  opacity:1;
+  transform:none;
+}
+#songsGrid .art-play svg, #videosGrid .art-play svg {
+  width:14px;
+  height:14px;
+}
