@@ -1,0 +1,50 @@
+/* =========================
+   24. FINAL POLISH
+========================= */
+
+:where(button, input, .music-card, .queue-item) { touch-action: manipulation; }
+:where(button, .music-card, .queue-item) { -webkit-user-select: none; user-select: none; }
+:where(input) { color-scheme: inherit; }
+body { min-width: 320px; min-height: 0; }
+
+/* Quiet ambient lighting without a permanently animated background. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at 8% 0%, var(--wash), transparent 34%),
+    radial-gradient(ellipse at 100% 75%, #fb8b7808, transparent 30%);
+}
+
+/* Make keyboard focus clear without changing normal pointer styling. */
+:where(button, .music-card, .queue-item):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.grid > *, .section-head > * { min-width: 0; }
+.art img, .mini-cover, .expanded-cover, .queue-item img { color: transparent; }
+[hidden] { display: none !important; }
+.modal { overflow-y: auto; overscroll-behavior: contain; }
+.modal-box { max-height: min(85dvh, 620px); overflow-y: auto; overscroll-behavior: contain; }
+.mini-actions { flex: none; }
+.mini-info { overflow: hidden; }
+
+@media (max-width: 380px) {
+  .topbar-inner { gap: 7px; }
+  .brand { font-size: 20px; letter-spacing: -1px; }
+  .searchbox { gap: 6px; padding-inline: 8px; }
+  .search-submit { width: 31px; height: 31px; }
+  .mini-player { gap: 7px; }
+  .mini-action { width: 31px; }
+  .mini-actions { gap: 1px; }
+  .mini-play { width: 37px; height: 37px; }
+  .nav-btn { min-width: 66px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .expanded { padding-top: 10px; }
+  .expanded-content { max-width: 650px; }
+  .expanded-cover-wrap { margin: 12px 0; }
+  .expanded-cover { width: min(34vh, 190px); border-radius: 17px; }
+  .player-controls { margin-top: 15px; }
+  .queue-panel { margin-top: 15px; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, .mini-player, .bottom-nav, .modal { background: var(--surface); }
+}
