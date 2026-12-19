@@ -1,0 +1,69 @@
+/* =========================
+   06. APP PAGES
+========================= */
+
+.app-content { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.page {
+  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 25px 0 38px; overscroll-behavior: contain; scrollbar-width: none;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translate3d(10px, 0, 0);
+  transition: opacity 200ms ease, transform 260ms var(--ease), visibility 200ms;
+}
+.page::-webkit-scrollbar { display: none; }
+.page.active {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+.page-inner { width: min(1400px, 100%); margin-inline: auto; padding-inline: var(--page-padding); }
+
+/* =========================
+   07. HERO
+========================= */
+
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 255px;
+  display: flex; align-items: center; padding: clamp(27px, 5vw, 54px);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at 85% 15%, #a99aff32, transparent 36%),
+    radial-gradient(circle at 70% 100%, #fa958a20, transparent 38%),
+    linear-gradient(125deg, #19182c, #29203e 55%, #36243b);
+  color: #fff; box-shadow: var(--shadow);
+}
+.hero::before, .hero::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none; border-radius: 50%;
+}
+.hero::before {
+  width: 280px; height: 280px; right: -110px; top: -175px;
+  background: #b8a4ff20; filter: blur(35px);
+}
+.hero::after {
+  width: 230px; height: 230px; right: 22%; bottom: -190px;
+  background: #fa958a18; filter: blur(35px);
+}
+.eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 2.6px; color: #cbbfff; text-transform: uppercase; }
+.hero h1 { font: 800 clamp(39px, 7vw, 69px)/.98 "Outfit", sans-serif; letter-spacing: -2.8px; margin: 18px 0 14px; }
+.hero h1 span { color: #c9baff; }
+.hero p { font-size: 13px; line-height: 1.7; color: #d0c8df; margin: 0 0 23px; }
+.primary-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 13px 19px; background: #b7a6ff; color: #171323;
+  border-radius: 12px; font-size: 12px; font-weight: 800;
+  transition: transform var(--fast), filter var(--normal);
+}
+.primary-btn:hover { filter: brightness(1.07); }
+.primary-btn:active { transform: scale(.96); }
+
+/* =========================
+   08. SECTIONS
+========================= */
+
+.section { margin-top: 34px; }
+.section-head {
+  display: flex; justify-content: space-between; align-items: end; gap: 12px;
+  margin-bottom: 17px;
+}
+.section-heading { font: 800 25px "Outfit", sans-serif; letter-spacing: -.7px; margin: 0; }
+.section-label { font-size: 12px; line-height: 1.5; color: var(--muted); margin: 5px 0 0; }
+.count { font-size: 11px; font-weight: 700; color: var(--subtle); white-space: nowrap; }
