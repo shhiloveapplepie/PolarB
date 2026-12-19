@@ -2,6 +2,11 @@
    PLAYBACK PROGRESS
    ========================================= */
 
+function updateSeekFill(value = Number($("seekBar").value)) {
+  const percent = Math.max(0, Math.min(100, value / 1000 * 100));
+  $("seekBar").style.setProperty("--p", percent + "%");
+}
+
 function updateProgress() {
   if (!playerReady || !player || !isPlaying) return;
   try {
@@ -11,6 +16,7 @@ function updateProgress() {
     duration = total;
     if (!isSeeking) {
       $("seekBar").value = Math.min(1000, current / total * 1000);
+      updateSeekFill();
       $("currentTime").textContent = formatTime(current);
     }
     $("totalTime").textContent = formatTime(total);
@@ -41,6 +47,7 @@ document.addEventListener("visibilitychange", () => {
 
 $("seekBar").addEventListener("input", () => {
   isSeeking = true;
+  updateSeekFill();
   const total = playerReady ? (player.getDuration() || duration) : duration;
   if (total > 0) $("currentTime").textContent = formatTime(total * Number($("seekBar").value) / 1000);
 });
@@ -51,6 +58,7 @@ $("seekBar").addEventListener("change", () => {
     if (total > 0) player.seekTo(total * Number($("seekBar").value) / 1000, true);
   }
   isSeeking = false;
+  updateSeekFill();
 });
 
 /* =========================================
