@@ -1,28 +1,126 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090d12">
-  <meta name="color-scheme" content="dark">
-  <title>PolarB</title>
-  <style>
-    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #090d12; color: #f3f6f8; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
-    main { width: min(100%, 420px); text-align: center; }
-    .mark { width: 76px; height: 76px; margin: 0 auto 24px; display: grid; place-items: center; border-radius: 24px; background: #3b505d; font-size: 38px; font-weight: 800; }
-    h1 { margin: 0; font-size: 32px; letter-spacing: -.04em; }
-    p { color: #aab8c1; line-height: 1.6; }
-    .status { display: inline-flex; margin-top: 12px; padding: 8px 12px; border: 1px solid #30414b; border-radius: 999px; color: #c5d4dc; font-size: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d12" id="themeColor">
+<meta name="color-scheme" content="dark light">
+<title>PolarB — Music Player</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/part-01.css">
+<link rel="stylesheet" href="css/part-02.css">
+<link rel="stylesheet" href="css/part-03.css">
+<link rel="stylesheet" href="css/part-04.css">
+<link rel="stylesheet" href="css/part-05.css">
+<link rel="stylesheet" href="css/part-06.css">
+<link rel="stylesheet" href="css/part-07.css">
+<link rel="stylesheet" href="css/part-08.css">
 </head>
 <body>
-  <main>
-    <div class="mark" aria-hidden="true">P.</div>
-    <h1>PolarB</h1>
-    <p>Your music. Your space.</p>
-    <span class="status">Project foundation initialized</span>
-  </main>
+<div id="yt-engine"><div id="youtubePlayer"></div></div>
+<header class="topbar">
+ <div class="shell topbar-inner">
+  <div class="brand">PolarB<span>.</span></div>
+  <form id="searchForm" class="searchbox" role="search">
+   <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+   <input id="searchInput" type="search" placeholder="Songs, artists, albums..." autocomplete="off">
+   <button class="search-submit" type="submit" aria-label="Search"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M15 2a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1zM0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm10.096 3.146a.5.5 0 1 1 .707.708L6.707 9.95h2.768a.5.5 0 1 1 0 1H5.5a.5.5 0 0 1-.5-.5V6.475a.5.5 0 0 1 1 0v2.768z"/></svg></button>
+  </form>
+  <button class="icon-btn" id="settingsButton" aria-label="Settings"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M9.05 3a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0V3zM4.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M2.05 8a2.5 2.5 0 0 1 4.9 0H16v1H6.95a2.5 2.5 0 0 1-4.9 0H0V8zm9.45 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-2.45 1a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0v-1z"/></svg></button>
+ </div>
+</header>
+<main class="app-content">
+<section class="page active" id="homePage">
+ <div class="page-inner">
+  <section class="hero"><div>
+   <div class="eyebrow">YOUR SOUND. YOUR RULES.</div>
+   <h1>Find your frequency.<br><span>Feel every moment.</span></h1>
+   <p>Your music. Your mood. Your world.</p>
+   <button class="primary-btn" onclick="goToSearch()">Discover music <span>↗</span></button>
+  </div></section>
+  <section class="section" id="continueSection" hidden><div class="section-head"><div><h2 class="section-heading">Continue Playing</h2><p class="section-label">Pick up where you left off.</p></div></div><div id="continueGrid" class="grid"></div></section>
+  <section class="section" id="playlistSection" hidden><div class="section-head"><div><h2 class="section-heading">Your Playlists</h2><p class="section-label">Your own collections.</p></div><button class="count" onclick="createPlaylist()">+ New playlist</button></div><div id="playlistGrid" class="grid"></div></section>
+  <section class="section"><div class="section-head"><div><h2 class="section-heading">Quick Picks</h2><p class="section-label">Based on your listening history.</p></div></div><div id="quickGrid" class="grid"></div><div id="quickEmpty" class="empty"><strong>Your Quick Picks are waiting.</strong>Play a few tracks first. We'll build a local selection from your listening history.</div></section>
+ </div>
+</section>
+<section class="page" id="searchPage">
+ <div class="page-inner">
+  <h1 class="search-heading">Search</h1><p class="search-caption" id="searchCaption">Find your next favorite track.</p>
+  <div class="result-tabs" role="group" aria-label="Search result type">
+   <button class="result-tab active" type="button" aria-pressed="true" data-filter="songs" onclick="switchResultTab('songs')">Songs</button>
+   <button class="result-tab" type="button" aria-pressed="false" data-filter="videos" onclick="switchResultTab('videos')">Videos</button>
+   <button class="result-tab" type="button" aria-pressed="false" data-filter="all" onclick="switchResultTab('all')">All</button>
+  </div>
+  <div id="searchLoading" class="loading-line" hidden></div>
+  <section id="songResults"><div class="section-head"><div><h2 class="section-heading">Songs</h2><p class="section-label" id="songsSubtitle">Official songs and Art Tracks.</p></div><span class="count" id="songsCount">0 tracks</span></div><div id="songsGrid" class="grid"></div><div id="songsEmpty" class="empty">Search for something you love.</div></section>
+  <section id="videoResults" class="section"><div class="section-head"><div><h2 class="section-heading">Videos</h2><p class="section-label" id="videosSubtitle">Music videos and performances.</p></div><span class="count" id="videosCount">0 videos</span></div><div id="videosGrid" class="grid"></div><div id="videosEmpty" class="empty">No videos to show yet.</div></section>
+ </div>
+</section>
+<section class="page" id="libraryPage">
+ <div class="page-inner">
+  <h1 class="search-heading">Your Library</h1><p class="search-caption">Your music, saved on this device.</p>
+  <section><div class="section-head"><div><h2 class="section-heading">Liked Songs</h2><p class="section-label">Your personal collection.</p></div><span class="count" id="libraryCount">0 tracks</span></div><div id="libraryGrid" class="grid"></div><div id="libraryEmpty" class="empty"><strong>No liked songs yet.</strong>Tap the heart on a track to save it here.</div></section>
+  <section class="section"><div class="section-head"><div><h2 class="section-heading">Recently Played</h2><p class="section-label">Your listening history.</p></div></div><div id="historyGrid" class="grid"></div><div id="historyEmpty" class="empty">Your listening history will appear here.</div></section>
+ </div>
+</section>
+</main>
+<div class="mini-player" id="miniPlayer">
+ <img id="dockCover" class="mini-cover" alt="">
+ <button class="mini-info" onclick="openPlayer()"><div id="dockTitle" class="mini-title">PolarB Music</div><div id="dockArtist" class="mini-artist">Choose a song to start.</div></button>
+ <div class="mini-actions">
+  <button class="mini-action" onclick="previousSong()" aria-label="Previous"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.5v9l-1-.6v-7.8zM13 3.5v9L5 8z"/></svg></button>
+  <button id="dockPlay" class="mini-play" onclick="togglePlay()" aria-label="Play"></button>
+  <button class="mini-action" onclick="nextSong()" aria-label="Next"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.5 3.5v9l1-.6V4.1zM3 3.5v9l8-4.5z"/></svg></button>
+ </div>
+ <div class="mini-progress"><div id="dockProgress"></div></div>
+</div>
+<nav class="bottom-nav">
+ <button class="nav-btn active" data-page="homePage" onclick="navigate('homePage')"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 16.016a7.5 7.5 0 0 0 1.962-14.74A1 1 0 0 0 9 0H7a1 1 0 0 0-.962 1.276A7.5 7.5 0 0 0 8 16.016m6.5-7.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0"/><path d="m6.94 7.44 4.95-2.83-2.83 4.95-4.949 2.83 2.828-4.95z"/></svg><span>Home</span></button>
+ <button class="nav-btn" data-page="searchPage" onclick="goToSearch()"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg><span>Search</span></button>
+ <button class="nav-btn" data-page="libraryPage" onclick="navigate('libraryPage')"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/></svg><span>Library</span></button>
+</nav>
+<div class="expanded" id="expandedPlayer">
+ <div class="expanded-header">
+  <button class="icon-btn" onclick="closePlayer()" aria-label="Back"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></svg></button>
+  <div class="now-playing">NOW PLAYING</div><button class="icon-btn" onclick="toggleQueue()" aria-label="Queue">☷</button>
+ </div>
+ <div class="expanded-content">
+  <div class="expanded-cover-wrap"><img id="bigCover" class="expanded-cover" alt="Album artwork"></div>
+  <div class="track-meta"><div style="min-width:0"><h2 id="bigTitle" class="big-title">Nothing playing</h2><p id="bigArtist" class="big-artist">Choose your music</p></div><button id="likeButton" class="like-btn" onclick="toggleLike()" aria-label="Like">♡</button></div>
+  <input id="seekBar" type="range" class="big-range" min="0" max="1000" value="0" aria-label="Seek">
+  <div class="time-row"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
+  <div class="player-controls">
+   <button class="transport" onclick="previousSong()" aria-label="Previous">|◀</button><button class="transport skip" onclick="reskip()">−10</button>
+   <button id="bigPlay" class="big-play" onclick="togglePlay()" aria-label="Play"></button>
+   <button class="transport skip" onclick="skipForward()">+10</button><button class="transport" onclick="nextSong()" aria-label="Next">▶|</button>
+  </div>
+  <div class="queue-panel" id="queuePanel" hidden><div class="queue-title">Up next</div><div id="queueList"></div></div>
+ </div>
+</div>
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+ <div class="modal-box">
+  <div class="modal-head"><h2 class="modal-title" id="settingsTitle">Settings</h2><button class="icon-btn" onclick="closeSettings()">×</button></div>
+  <p class="modal-copy">PolarB uses YouTube Music search through your Cloudflare Worker and YouTube's embedded player.</p>
+  <div class="setting-row">
+   <div><div class="setting-label">Appearance</div><div class="setting-desc">Choose your preferred theme.</div></div>
+   <div class="theme-switch"><button class="theme-option" data-theme-choice="system" onclick="setTheme('system')">Auto</button><button class="theme-option" data-theme-choice="dark" onclick="setTheme('dark')">Dark</button><button class="theme-option" data-theme-choice="light" onclick="setTheme('light')">Light</button></div>
+  </div>
+  <div class="status-box"><div class="status-label">SEARCH STATUS</div><div id="apiStatus" class="status-value">Checking Worker…</div></div>
+  <button class="primary-btn modal-done" onclick="closeSettings()">Done</button>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="js/part-01.js"></script>
+<script src="js/part-02.js"></script>
+<script src="js/part-03.js"></script>
+<script src="js/part-04.js"></script>
+<script src="js/part-05.js"></script>
+<script src="js/part-06.js"></script>
+<script src="js/part-07.js"></script>
+<script src="js/part-08.js"></script>
+<script src="js/part-09.js"></script>
+<script src="js/part-10.js"></script>
 </body>
 </html>
