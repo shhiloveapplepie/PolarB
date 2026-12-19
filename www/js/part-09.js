@@ -1,0 +1,139 @@
+/* =========================================
+   PLAYBACK PROGRESS
+   ========================================= */
+
+function updateProgress() {
+  if (!playerReady || !player || !isPlaying) return;
+  try {
+    const total = player.getDuration() || 0;
+    const current = player.getCurrentTime() || 0;
+    if (total <= 0) return;
+    duration = total;
+    if (!isSeeking) {
+      $("seekBar").value = Math.min(1000, current / total * 1000);
+      $("currentTime").textContent = formatTime(current);
+    }
+    $("totalTime").textContent = formatTime(total);
+    $("dockProgress").style.width = (current / total * 100) + "%";
+  } catch {}
+}
+
+function progressFrame() {
+  updateProgress();
+  if (isPlaying && !document.hidden) rafId = requestAnimationFrame(progressFrame);
+  else rafId = 0;
+}
+
+function startProgressLoop() {
+  if (rafId || document.hidden) return;
+  rafId = requestAnimationFrame(progressFrame);
+}
+
+function stopProgressLoop() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = 0;
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopProgressLoop();
+  else if (isPlaying) startProgressLoop();
+});
+
+$("seekBar").addEventListener("input", () => {
+  isSeeking = true;
+  const total = playerReady ? (player.getDuration() || duration) : duration;
+  if (total > 0) $("currentTime").textContent = formatTime(total * Number($("seekBar").value) / 1000);
+});
+
+$("seekBar").addEventListener("change", () => {
+  if (playerReady) {
+    const total = player.getDuration() || duration;
+    if (total > 0) player.seekTo(total * Number($("seekBar").value) / 1000, true);
+  }
+  isSeeking = false;
+});
+
+/* =========================================
+   EXPANDED PLAYER AND QUEUE
+   ========================================= */
+
+function openPlayer() {
+  if (currentIndex < 0) return;
+  $("expandedPlayer").classList.add("show");
+}
+
+function closePlayer() {
+  $("expandedPlayer").classList.remove("show");
+}
+
+function toggleQueue() {
+  const panel = $("queuePanel");
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) renderQueue();
+}
+
+function renderQueueIfOpen() {
+  if (!$("queuePanel").hidden) renderQueue();
+}
+
+function renderQueue() {
+  const list = $("queueList");
+  list.replaceChildren();
+  playlist.forEach((track, index) => {
+    const element = document.createElement("div");
+    element.className = "queue-item";
+    element.tabIndex = 0;
+    element.setAttribute("role", "button");
+    element.setAttribute("aria-label", `Play ${track.title} by ${track.artist}`);
+    const img = document.createElement("img");
+    img.alt = "";
+    bindArtwork(img, track);
+    const info = document.createElement("div");
+    info.style.cssText = "min-width:0;flex:1";
+    const title = document.createElement("div");
+    title.className = "queue-item-title";
+    title.textContent = track.title;
+    const artist = document.createElement("div");
+    artist.className = "queue-item-artist";
+    artist.textContent = track.artist;
+    info.append(title, artist);
+    element.append(img, info);
+    if (index === currentIndex) element.style.color = "var(--accent)";
+    const selectTrack = () => {
+      currentIndex = index;
+      startTrack(track);
+      renderQueue();
+    };
+    element.addEventListener("click", selectTrack);
+    element.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        selectTrack();
+      }
+    });
+    list.appendChild(element);
+  });
+}
+
+/* =========================================
+   LIKED SONGS
+   ========================================= */
+
+function updateLikeButton() {
+  const track = playlist[currentIndex];
+  const isLiked = !!track && liked.some(item => item.id === track.id);
+  $("likeButton").classList.toggle("liked", isLiked);
+  $("likeButton").textContent = isLiked ? "♥" : "♡";
+}
+
+function toggleLike() {
+  const track = playlist[currentIndex];
+  if (!track) return;
+  const exists = liked.some(item => item.id === track.id);
+  const updated = exists ? liked.filter(item => item.id !== track.id) : [...liked, track];
+  if (!saveStore("polarb_liked", updated)) return;
+  liked = updated;
+  updateLikeButton();
+  renderAll();
+  toast(exists ? "Removed from your library" : "Added to your library");
+}
