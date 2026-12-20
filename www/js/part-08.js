@@ -23,7 +23,7 @@ window.onYouTubeIframeAPIReady = function () {
         if (event.data === YT.PlayerState.ENDED) {
           isPlaying = false; updatePlayButtons(); nextSong();
         }
-        if (event.data === YT.PlayerState.BUFFERING) $("dockArtist").textContent = "Buffering…";
+        if (event.data === YT.PlayerState.BUFFERING) setPlaybackState("loading");
       },
       onError: event => {
         const errors = {
@@ -39,9 +39,19 @@ window.onYouTubeIframeAPIReady = function () {
   });
 };
 
+function setPlaybackState(state) {
+  const dock = $("miniPlayer");
+  dock.dataset.state = state;
+  const track = playlist[currentIndex];
+  const label = state === "playing" ? "PLAYING" : state === "loading" ? "LOADING" : "STOPPED";
+  $("dockArtist").textContent = track ? `${label} · ${track.artist}` : "Choose a song to start.";
+}
+
 function setTrackInfo(track) {
   $("dockTitle").textContent = track.title;
   $("dockArtist").textContent = track.artist;
+  const artwork = safeImage(track.thumb || track.fallbackThumb || FALLBACK_ART);
+  $("miniPlayer").style.setProperty("--dock-artwork", `url("${artwork}")`);
   $("bigTitle").textContent = track.title;
   $("bigArtist").textContent = track.artist;
   bindArtwork($("dockCover"), track, true);
@@ -65,14 +75,14 @@ function startTrack(track) {
   duration = track.duration || 0;
   isSeeking = false;
   addHistory(track);
+  isPlaying = false;
+  setPlaybackState("loading");
+  updatePlayButtons();
   if (!playerReady) {
-    $("dockArtist").textContent = "Player is still loading…";
     toast("YouTube player is still loading.");
     return;
   }
   player.loadVideoById({ videoId: track.id });
-  isPlaying = true;
-  updatePlayButtons();
 }
 
 function playSong(track) {
@@ -143,9 +153,12 @@ function skipForward() {
 }
 
 function updatePlayButtons() {
-  const html = isPlaying ? ICON.pause : ICON.play;
+  const state = $("miniPlayer").dataset.state === "loading" ? "loading" : (isPlaying ? "playing" : "stopped");
+  setPlaybackState(state);
+  const html = state === "loading" ? '<span class="play-spinner" aria-hidden="true"></span>' : (isPlaying ? ICON.pause : ICON.play);
   $("dockPlay").innerHTML = html;
   $("bigPlay").innerHTML = html;
-  $("dockPlay").setAttribute("aria-label", isPlaying ? "Pause" : "Play");
-  $("bigPlay").setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+  const label = state === "loading" ? "Loading" : (isPlaying ? "Pause" : "Play");
+  $("dockPlay").setAttribute("aria-label", label);
+  $("bigPlay").setAttribute("aria-label", label);
 }
