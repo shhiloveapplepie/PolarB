@@ -52,13 +52,15 @@ function setTrackInfo(track) {
   $("dockArtist").textContent = track.artist;
   const artwork = safeImage(track.thumb || track.fallbackThumb || FALLBACK_ART);
   $("miniPlayer").style.setProperty("--dock-artwork", `url("${artwork}")`);
+  $("expandedPlayer").style.setProperty("--player-artwork", `url("${artwork}")`);
+  $("appContent").style.setProperty("--ambient-artwork", `url("${artwork}")`);
   $("bigTitle").textContent = track.title;
   $("bigArtist").textContent = track.artist;
   bindArtwork($("dockCover"), track, true);
   bindArtwork($("bigCover"), track, true);
   $("totalTime").textContent = formatTime(track.duration);
   $("currentTime").textContent = "0:00";
-  $("dockProgress").style.width = "0%";
+  $("dockProgress").style.transform = "scaleX(0)";
   $("seekBar").value = 0;
   updateLikeButton();
 }
