@@ -83,6 +83,7 @@ function rankResults(items, query) {
 const artworkLoadCache = new Map();
 
 function artworkCandidates(track) {
+  if (track?.thumb === FALLBACK_ART || track?.fallbackThumb === FALLBACK_ART) return [FALLBACK_ART];
   const values = [];
   if (track?.thumb) values.push(safeImage(track.thumb));
   if (track?.fallbackThumb) values.push(safeImage(track.fallbackThumb));
