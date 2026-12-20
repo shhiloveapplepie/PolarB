@@ -146,7 +146,8 @@ function bindArtwork(img, track, preserveCurrent = false) {
   img.dataset.artworkRequest = String(requestId);
   img.loading = preserveCurrent ? "eager" : "lazy";
   img.decoding = "async";
-  img.classList.remove("artwork-ready");
+  const hadArtwork = img.classList.contains("artwork-ready");
+  if (!preserveCurrent || !hadArtwork) img.classList.remove("artwork-ready");
   img.onerror = null;
 
   const loadAt = index => {
@@ -167,7 +168,7 @@ function bindArtwork(img, track, preserveCurrent = false) {
   };
 
   // Keep the previous player cover until the replacement is fully decoded.
-  if (preserveCurrent && img.classList.contains("artwork-ready")) {
+  if (preserveCurrent && hadArtwork) {
     const oldRequest = img.dataset.artworkRequest;
     let index = 0;
     const tryNext = () => {
