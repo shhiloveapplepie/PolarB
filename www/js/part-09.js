@@ -72,10 +72,10 @@ $("seekBar").addEventListener("change", () => {
    ========================================= */
 
 function openPlayer() {
-  if (currentIndex < 0) return;
+  if (currentIndex < 0 || !playlist[currentIndex]) return;
+  if (!$("expandedPlayer").classList.contains("show")) historyPush("player");
   $("expandedPlayer").classList.add("show");
   document.body.classList.add("player-open");
-  historyPush("player");
 }
 
 function closePlayer() {
@@ -92,6 +92,7 @@ function historyPush(view) {
 function toggleQueue() {
   const panel = $("queuePanel");
   const opening = panel.hidden;
+  if (opening) historyPush("queue");
   panel.hidden = !opening;
   $("queueToggle").setAttribute("aria-expanded", String(opening));
   if (opening) {
@@ -120,7 +121,17 @@ function handlePlayerBack() {
   return false;
 }
 
-window.addEventListener("popstate", () => { handlePlayerBack(); });
+window.addEventListener("popstate", event => {
+  if (handlePlayerBack()) {
+    // Keep one inert state beneath the current view so the next Android Back
+    // gesture can continue to the previous in-app layer instead of exiting.
+    if (document.body.classList.contains("player-open") || !$("queuePanel").hidden) {
+      historyPush("polarb");
+    }
+  } else {
+    closeSettings();
+  }
+});
 document.addEventListener("backbutton", event => {
   if (handlePlayerBack()) event?.preventDefault?.();
 });
