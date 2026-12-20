@@ -123,14 +123,15 @@ function handlePlayerBack() {
 
 window.addEventListener("popstate", event => {
   if (handlePlayerBack()) {
-    // Keep one inert state beneath the current view so the next Android Back
-    // gesture can continue to the previous in-app layer instead of exiting.
-    if (document.body.classList.contains("player-open") || !$("queuePanel").hidden) {
-      historyPush("polarb");
-    }
-  } else {
-    closeSettings();
+    if (document.body.classList.contains("player-open") || !$("queuePanel").hidden) historyPush("polarb");
+    return;
   }
+  if ($("settingsModal").classList.contains("show")) {
+    closeSettings();
+    return;
+  }
+  const previousPage = event.state?.pageId;
+  if (previousPage) navigate(previousPage, true);
 });
 document.addEventListener("backbutton", event => {
   if (handlePlayerBack()) event?.preventDefault?.();
