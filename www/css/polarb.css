@@ -1224,7 +1224,7 @@ html[data-theme="light"] .queue-panel { background:rgba(255,255,255,.84); }
 :root { --motion-smooth:cubic-bezier(.18,.72,.2,1); }
 body { isolation:isolate; }
 body::before {
-  z-index:0;
+  z-index:-1;
   opacity:.9;
   background:
     radial-gradient(ellipse at 12% 4%,rgba(83,170,184,.14),transparent 38%),
@@ -1233,7 +1233,6 @@ body::before {
   animation:polar-aurora-drift 24s ease-in-out infinite alternate;
   transform:translate3d(0,0,0);
 }
-.topbar,.app-content,.mini-player,.bottom-nav,.expanded,.modal,.toast { position:relative; z-index:1; }
 @keyframes polar-aurora-drift {
   0% { transform:translate3d(-1.5%,0,0) scale(1); }
   50% { transform:translate3d(1.5%,-1%,0) scale(1.035); }
