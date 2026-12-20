@@ -83,7 +83,7 @@ let activePageId = "homePage";
 function navigate(pageId, fromBack = false) {
   if (!$(pageId)) return;
   if (!fromBack && pageId !== activePageId) {
-    try { history.pushState({ polarbView: "page", pageId: activePageId }, ""); } catch {}
+    try { window.history.pushState({ polarbView: "page", pageId }, ""); } catch {}
   }
   activePageId = pageId;
   document.querySelectorAll(".page").forEach(page => {
