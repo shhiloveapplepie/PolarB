@@ -20,7 +20,7 @@ function updateProgress() {
       $("currentTime").textContent = formatTime(current);
     }
     $("totalTime").textContent = formatTime(total);
-    $("dockProgress").style.width = (current / total * 100) + "%";
+    $("dockProgress").style.transform = `scaleX(${Math.max(0, Math.min(1, current / total))})`;
   } catch {}
 }
 
@@ -52,13 +52,19 @@ $("seekBar").addEventListener("input", () => {
   if (total > 0) $("currentTime").textContent = formatTime(total * Number($("seekBar").value) / 1000);
 });
 
+let seekReleaseTimer = 0;
 $("seekBar").addEventListener("change", () => {
   if (playerReady) {
     const total = player.getDuration() || duration;
     if (total > 0) player.seekTo(total * Number($("seekBar").value) / 1000, true);
   }
-  isSeeking = false;
-  updateSeekFill();
+  if (seekReleaseTimer) clearTimeout(seekReleaseTimer);
+  // Hold the preview briefly while the embedded player catches up to the seek.
+  seekReleaseTimer = setTimeout(() => {
+    isSeeking = false;
+    updateSeekFill();
+    seekReleaseTimer = 0;
+  }, 260);
 });
 
 /* =========================================
