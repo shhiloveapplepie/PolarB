@@ -153,7 +153,7 @@ function skipForward() {
 }
 
 function updatePlayButtons() {
-  const state = $("miniPlayer").dataset.state === "loading" ? "loading" : (isPlaying ? "playing" : "stopped");
+  const state = isPlaying ? "playing" : ($("miniPlayer").dataset.state === "loading" ? "loading" : "stopped");
   setPlaybackState(state);
   const html = state === "loading" ? '<span class="play-spinner" aria-hidden="true"></span>' : (isPlaying ? ICON.pause : ICON.play);
   $("dockPlay").innerHTML = html;
