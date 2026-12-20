@@ -43,8 +43,15 @@ async function searchMusic() {
     if (requestId !== searchSequence) return;
     if (songResult.status === "rejected" && videoResult.status === "rejected") throw songResult.reason;
 
-    songs = songResult.status === "fulfilled" ? rankResults(songResult.value, query) : [];
-    videos = videoResult.status === "fulfilled" ? rankResults(videoResult.value, query) : [];
+    const rawSongs = songResult.status === "fulfilled" ? rankResults(songResult.value, query) : [];
+    const rawVideos = videoResult.status === "fulfilled" ? rankResults(videoResult.value, query) : [];
+    const [readySongs, readyVideos] = await Promise.all([
+      prepareSearchArtwork(rawSongs, requestId),
+      prepareSearchArtwork(rawVideos, requestId)
+    ]);
+    if (requestId !== searchSequence) return;
+    songs = readySongs;
+    videos = readyVideos;
     setLoading(false);
     renderAll();
 
