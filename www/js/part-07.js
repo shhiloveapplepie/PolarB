@@ -101,7 +101,7 @@ function navigate(pageId, fromBack = false) {
 
 function goToSearch() {
   navigate("searchPage");
-  setTimeout(() => $("searchInput").focus(), 100);
+  // Keep the keyboard closed until the user taps the search field.
 }
 
 $("searchForm").addEventListener("submit", event => {
