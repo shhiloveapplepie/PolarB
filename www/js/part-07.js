@@ -45,13 +45,10 @@ async function searchMusic() {
 
     const rawSongs = songResult.status === "fulfilled" ? rankResults(songResult.value, query) : [];
     const rawVideos = videoResult.status === "fulfilled" ? rankResults(videoResult.value, query) : [];
-    const [readySongs, readyVideos] = await Promise.all([
-      prepareSearchArtwork(rawSongs, requestId),
-      prepareSearchArtwork(rawVideos, requestId)
-    ]);
+    const readyArtwork = await prepareSearchArtwork([...rawSongs, ...rawVideos], requestId);
     if (requestId !== searchSequence) return;
-    songs = readySongs;
-    videos = readyVideos;
+    songs = readyArtwork.slice(0, rawSongs.length);
+    videos = readyArtwork.slice(rawSongs.length);
     setLoading(false);
     renderAll();
 
