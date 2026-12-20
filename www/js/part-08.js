@@ -56,6 +56,8 @@ function setTrackInfo(track) {
   $("appContent").style.setProperty("--ambient-artwork", `url("${artwork}")`);
   $("bigTitle").textContent = track.title;
   $("bigArtist").textContent = track.artist;
+  $("bigCover").alt = "";
+  $("dockCover").alt = "";
   bindArtwork($("dockCover"), track, true);
   bindArtwork($("bigCover"), track, true);
   $("totalTime").textContent = formatTime(track.duration);
