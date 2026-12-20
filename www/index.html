@@ -89,6 +89,14 @@
    <button id="bigPlay" class="big-play" onclick="togglePlay()" aria-label="Play"></button>
    <button class="transport skip" onclick="skipForward()">+10</button><button class="transport" onclick="nextSong()" aria-label="Next">▶|</button>
   </div>
+  <div class="player-tools">
+   <button class="player-tool queue-tool" id="queueToggle" onclick="toggleQueue()" aria-expanded="false" aria-controls="queuePanel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h11M4 18h7"/><path d="m17 15 3 3-3 3"/></svg><span>Queue</span>
+   </button>
+   <button class="player-tool lyrics-tool" onclick="openLyrics()" aria-label="View lyrics">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Lyrics</span>
+   </button>
+  </div>
   <div class="queue-panel" id="queuePanel" hidden><div class="queue-title">Up next</div><div id="queueList"></div></div>
  </div>
 </div>
