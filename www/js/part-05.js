@@ -147,6 +147,8 @@ function bindArtwork(img, track, preserveCurrent = false) {
   img.dataset.artworkRequest = String(requestId);
   img.loading = preserveCurrent ? "eager" : "lazy";
   img.decoding = "async";
+  img.alt = "";
+  if (!img.getAttribute("src")) img.src = FALLBACK_ART;
   const hadArtwork = img.classList.contains("artwork-ready");
   if (!preserveCurrent || !hadArtwork) img.classList.remove("artwork-ready");
   img.onerror = null;
@@ -154,7 +156,11 @@ function bindArtwork(img, track, preserveCurrent = false) {
   const loadAt = index => {
     if (img.dataset.artworkRequest !== String(requestId)) return;
     const url = candidates[index];
-    if (!url) return;
+    if (!url) {
+      img.src = FALLBACK_ART;
+      img.classList.add("artwork-ready", "artwork-failed");
+      return;
+    }
     const loader = new Image();
     loader.decoding = "async";
     loader.onload = async () => {
