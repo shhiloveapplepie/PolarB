@@ -33,6 +33,7 @@ function addCurrentToPlaylist() {
    ========================================= */
 
 function openSettings() {
+  if (!$("settingsModal").classList.contains("show")) historyPush("settings");
   $("settingsModal").classList.add("show");
 }
 
