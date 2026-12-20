@@ -64,6 +64,14 @@ $("bigTitle").addEventListener("contextmenu", event => {
 
 function init() {
   applyTheme();
+  // Give empty player artwork a real source so Android WebView never exposes
+  // the browser's broken-image icon or the alt label.
+  $("dockCover").alt = "";
+  $("bigCover").alt = "";
+  $("dockCover").src = FALLBACK_ART;
+  $("bigCover").src = FALLBACK_ART;
+  $("dockCover").classList.add("artwork-ready");
+  $("bigCover").classList.add("artwork-ready");
   updatePlayButtons();
   setApiStatus(WORKER_URL ? "Worker configured" : "Worker URL missing", !!WORKER_URL);
 
