@@ -63,6 +63,7 @@ $("bigTitle").addEventListener("contextmenu", event => {
    ========================================= */
 
 function init() {
+  try { window.history.replaceState({ polarbView: "page", pageId: "homePage" }, ""); } catch {}
   applyTheme();
   // Give empty player artwork a real source so Android WebView never exposes
   // the browser's broken-image icon or the alt label.
