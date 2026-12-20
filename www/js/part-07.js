@@ -78,7 +78,14 @@ async function searchMusic() {
   }
 }
 
-function navigate(pageId) {
+let activePageId = "homePage";
+
+function navigate(pageId, fromBack = false) {
+  if (!$(pageId)) return;
+  if (!fromBack && pageId !== activePageId) {
+    try { history.pushState({ polarbView: "page", pageId: activePageId }, ""); } catch {}
+  }
+  activePageId = pageId;
   document.querySelectorAll(".page").forEach(page => {
     page.classList.toggle("active", page.id === pageId);
   });
