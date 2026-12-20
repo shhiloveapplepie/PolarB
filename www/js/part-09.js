@@ -74,17 +74,56 @@ $("seekBar").addEventListener("change", () => {
 function openPlayer() {
   if (currentIndex < 0) return;
   $("expandedPlayer").classList.add("show");
+  document.body.classList.add("player-open");
+  historyPush("player");
 }
 
 function closePlayer() {
   $("expandedPlayer").classList.remove("show");
+  document.body.classList.remove("player-open");
+  $("queuePanel").hidden = true;
+  $("queueToggle").setAttribute("aria-expanded", "false");
+}
+
+function historyPush(view) {
+  try { window.history.pushState({ polarbView: view }, ""); } catch {}
 }
 
 function toggleQueue() {
   const panel = $("queuePanel");
-  panel.hidden = !panel.hidden;
-  if (!panel.hidden) renderQueue();
+  const opening = panel.hidden;
+  panel.hidden = !opening;
+  $("queueToggle").setAttribute("aria-expanded", String(opening));
+  if (opening) {
+    renderQueue();
+    panel.classList.remove("queue-enter");
+    requestAnimationFrame(() => panel.classList.add("queue-enter"));
+  } else {
+    panel.classList.remove("queue-enter");
+  }
 }
+
+function openLyrics() {
+  toast("Lyrics view is coming soon.");
+}
+
+function handlePlayerBack() {
+  if (!$("queuePanel").hidden) {
+    $("queuePanel").hidden = true;
+    $("queueToggle").setAttribute("aria-expanded", "false");
+    return true;
+  }
+  if ($("expandedPlayer").classList.contains("show")) {
+    closePlayer();
+    return true;
+  }
+  return false;
+}
+
+window.addEventListener("popstate", () => { handlePlayerBack(); });
+document.addEventListener("backbutton", event => {
+  if (handlePlayerBack()) event?.preventDefault?.();
+});
 
 function renderQueueIfOpen() {
   if (!$("queuePanel").hidden) renderQueue();
@@ -112,7 +151,10 @@ function renderQueue() {
     artist.textContent = track.artist;
     info.append(title, artist);
     element.append(img, info);
-    if (index === currentIndex) element.style.color = "var(--accent)";
+    if (index === currentIndex) {
+      element.classList.add("queue-current");
+      element.setAttribute("aria-current", "true");
+    }
     const selectTrack = () => {
       currentIndex = index;
       startTrack(track);
