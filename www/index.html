@@ -24,18 +24,18 @@
   <button class="icon-btn" id="settingsButton" aria-label="Settings"><svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M11.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M9.05 3a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0V3zM4.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M2.05 8a2.5 2.5 0 0 1 4.9 0H16v1H6.95a2.5 2.5 0 0 1-4.9 0H0V8zm9.45 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-2.45 1a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0v-1z"/></svg></button>
  </div>
 </header>
-<main class="app-content">
+<main class="app-content" id="appContent">
 <section class="page active" id="homePage">
  <div class="page-inner">
-  <section class="hero"><div>
+  <section class="hero"><div class="hero-copy">
    <div class="eyebrow">YOUR SOUND. YOUR RULES.</div>
-   <h1>Find your frequency.<br><span>Feel every moment.</span></h1>
+   <h1><span class="hero-line hero-line-one">Find your frequency.</span><span class="hero-line hero-line-two">Feel every moment.</span></h1>
    <p>Your music. Your mood. Your world.</p>
    <button class="primary-btn" onclick="goToSearch()">Discover music <span>↗</span></button>
   </div></section>
   <section class="section" id="continueSection" hidden><div class="section-head"><div><h2 class="section-heading">Continue Playing</h2><p class="section-label">Pick up where you left off.</p></div></div><div id="continueGrid" class="grid"></div></section>
   <section class="section" id="playlistSection" hidden><div class="section-head"><div><h2 class="section-heading">Your Playlists</h2><p class="section-label">Your own collections.</p></div><button class="count" onclick="createPlaylist()">+ New playlist</button></div><div id="playlistGrid" class="grid"></div></section>
-  <section class="section"><div class="section-head"><div><h2 class="section-heading">Quick Picks</h2><p class="section-label">Based on your listening history.</p></div></div><div id="quickGrid" class="grid"></div><div id="quickEmpty" class="empty"><strong>Your Quick Picks are waiting.</strong>Play a few tracks first. We'll build a local selection from your listening history.</div></section>
+  <section class="section" id="quickSection"><div class="section-head"><div><h2 class="section-heading">Quick Picks</h2><p class="section-label">Based on your listening history.</p></div></div><div id="quickGrid" class="grid"></div><div id="quickEmpty" class="empty"><strong>Your Quick Picks are waiting.</strong>Play a few tracks first. We'll build a local selection from your listening history.</div></section>
  </div>
 </section>
 <section class="page" id="searchPage">
@@ -80,7 +80,7 @@
   <div class="now-playing">NOW PLAYING</div><button class="icon-btn" onclick="toggleQueue()" aria-label="Queue">☷</button>
  </div>
  <div class="expanded-content">
-  <div class="expanded-cover-wrap"><img id="bigCover" class="expanded-cover" alt="Album artwork"></div>
+  <div class="expanded-cover-wrap"><img id="bigCover" class="expanded-cover" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 400%27%3E%3Crect width=%27400%27 height=%27400%27 fill=%27%231a2a34%27/%3E%3Cpath d=%27M165 110v155a45 45 0 1 1-22-39V145l130-28v128a45 45 0 1 1-22-39V90z%27 fill=%27%23a8d9dc%27/%3E%3C/svg%3E" alt=""></div>
   <div class="track-meta"><div style="min-width:0"><h2 id="bigTitle" class="big-title">Nothing playing</h2><p id="bigArtist" class="big-artist">Choose your music</p></div><button id="likeButton" class="like-btn" onclick="toggleLike()" aria-label="Like">♡</button></div>
   <input id="seekBar" type="range" class="big-range" min="0" max="1000" value="0" aria-label="Seek">
   <div class="time-row"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
