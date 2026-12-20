@@ -1085,3 +1085,9 @@ html[data-theme="light"] .queue-panel { background:rgba(255,255,255,.84); }
   .app-content::after,.expanded::before { filter:none; }
   .queue-panel.queue-enter,.queue-item { animation:none; opacity:1; }
 }
+
+
+/* No play badge should sit on top of home artwork; search rows get a dedicated column. */
+.music-card:not(#songsGrid .music-card):not(#videosGrid .music-card) > .art-play {
+  display:none;
+}
