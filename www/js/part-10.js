@@ -81,6 +81,8 @@ function init() {
   script.onerror = () => toast("Could not load YouTube player API.");
   document.head.appendChild(script);
   renderAll();
+  // Run the one-time home entrance choreography after the first paint.
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("intro-ready")));
 }
 
 init();
