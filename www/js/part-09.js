@@ -86,7 +86,7 @@ function closePlayer() {
 }
 
 function historyPush(view) {
-  try { window.history.pushState({ polarbView: view }, ""); } catch {}
+  try { window.history.pushState({ polarbView: view, pageId: activePageId }, ""); } catch {}
 }
 
 function toggleQueue() {
@@ -108,33 +108,35 @@ function openLyrics() {
   toast("Lyrics view is coming soon.");
 }
 
-function handlePlayerBack() {
+function handleAppBack() {
   if (!$("queuePanel").hidden) {
     $("queuePanel").hidden = true;
     $("queueToggle").setAttribute("aria-expanded", "false");
+    $("queuePanel").classList.remove("queue-enter");
     return true;
   }
   if ($("expandedPlayer").classList.contains("show")) {
     closePlayer();
     return true;
   }
-  return false;
-}
-
-window.addEventListener("popstate", event => {
-  if (handlePlayerBack()) {
-    if (document.body.classList.contains("player-open") || !$("queuePanel").hidden) historyPush("polarb");
-    return;
-  }
   if ($("settingsModal").classList.contains("show")) {
     closeSettings();
+    return true;
+  }
+  if (activePageId !== "homePage") {
+    navigate("homePage", true);
+    return true;
+  }
+  return false;
+}
+window.PolarBHandleBack = handleAppBack;
+
+window.addEventListener("popstate", event => {
+  if (event.state?.pageId && event.state.pageId !== activePageId) {
+    navigate(event.state.pageId, true);
     return;
   }
-  const previousPage = event.state?.pageId;
-  if (previousPage) navigate(previousPage, true);
-});
-document.addEventListener("backbutton", event => {
-  if (handlePlayerBack()) event?.preventDefault?.();
+  handleAppBack();
 });
 
 function renderQueueIfOpen() {
