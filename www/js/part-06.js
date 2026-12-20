@@ -24,6 +24,9 @@ function makeCard(track, type) {
   mark.innerHTML = '<span class="equalizer"><i></i><i></i><i></i></span> PLAYING';
   art.append(img);
 
+  const info = document.createElement("div");
+  info.className = "track-info";
+
   const title = document.createElement("div");
   title.className = "track-name";
   title.textContent = track.title;
@@ -33,7 +36,8 @@ function makeCard(track, type) {
   const time = document.createElement("div");
   time.className = "track-duration";
   time.textContent = track.duration ? formatTime(track.duration) : "Duration unavailable";
-  card.append(art, title, artist, mark, play, time);
+  info.append(mark, title, artist);
+  card.append(art, info, play, time);
 
   const playTrack = () => {
     if (type === "playlist") playPlaylistTrack(track);
