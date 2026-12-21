@@ -48,6 +48,8 @@ async function searchMusic() {
     const readyArtwork = await prepareSearchArtwork([...rawSongs, ...rawVideos], requestId);
     if (requestId !== searchSequence) return;
     songs = readyArtwork.slice(0, rawSongs.length);
+    searchBaseSongs = songs.slice();
+    songSortMode = "relevance";
     videos = readyArtwork.slice(rawSongs.length);
     setLoading(false);
     renderAll();
@@ -75,6 +77,76 @@ async function searchMusic() {
     setApiStatus("Search failed");
     toast(error.message);
     console.error("PolarB search error:", error);
+  }
+}
+
+function toggleSongFilter() {
+  const menu = $("songFilterMenu");
+  const opening = menu.hidden;
+  menu.hidden = !opening;
+  $("songFilterButton").setAttribute("aria-expanded", String(opening));
+}
+function setSongSort(mode) {
+  songSortMode = mode;
+  const base = searchBaseSongs.slice();
+  const likedIds = new Set(liked.map(track => track.id));
+  const historyIds = new Set(history.map(track => track.id));
+  const score = track => {
+    const plays = Number(playCounts[track.id]) || 0;
+    const like = likedIds.has(track.id) ? 1 : 0;
+    return plays * 3 + like * 8 + (Number(track._score) || 0) / 100;
+  };
+  if (mode === "popular") songs = base.sort((a,b) => score(b)-score(a));
+  else if (mode === "liked") songs = base.sort((a,b) => Number(likedIds.has(b.id))-Number(likedIds.has(a.id)) || score(b)-score(a));
+  else if (mode === "listened") songs = base.sort((a,b) => (Number(playCounts[b.id])||0)-(Number(playCounts[a.id])||0) || score(b)-score(a));
+  else if (mode === "artist") songs = base.sort((a,b) => a.artist.localeCompare(b.artist));
+  else songs = base;
+  document.querySelectorAll("[data-sort]").forEach(button => button.classList.toggle("active", button.dataset.sort === mode));
+  $("songFilterMenu").hidden = true;
+  $("songFilterButton").setAttribute("aria-expanded", "false");
+  fillGrid("songsGrid", "songsEmpty", songs, "song");
+}
+document.addEventListener("click", event => {
+  const wrap = $("songFilterButton")?.closest(".filter-wrap");
+  if (wrap && !wrap.contains(event.target)) {
+    $("songFilterMenu").hidden = true;
+    $("songFilterButton").setAttribute("aria-expanded", "false");
+  }
+});
+
+async function openArtistPage(name, sourceTrack = null) {
+  const artist = String(name || "").trim();
+  if (!artist || artist === "Unknown artist") return;
+  const request = ++artistSequence;
+  navigate("artistPage");
+  $("artistName").textContent = artist;
+  $("artistBio").textContent = "Finding songs and videos for this artist…";
+  $("artistYoutubeLink").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(artist);
+  $("artistAvatar").src = safeImage(sourceTrack?.thumb || FALLBACK_ART);
+  $("artistSongsGrid").replaceChildren();
+  $("artistVideosGrid").replaceChildren();
+  $("artistSongsEmpty").hidden = false;
+  $("artistVideosEmpty").hidden = false;
+  $("artistSongsEmpty").textContent = "Loading artist songs…";
+  $("artistVideosEmpty").textContent = "Loading artist videos…";
+  try {
+    const [songResult, videoResult] = await Promise.allSettled([
+      innerTubeSearch(artist, "songs"),
+      innerTubeSearch(artist, "videos")
+    ]);
+    if (request !== artistSequence) return;
+    const foundSongs = songResult.status === "fulfilled" ? rankResults(songResult.value, artist).slice(0, 20) : [];
+    const foundVideos = videoResult.status === "fulfilled" ? rankResults(videoResult.value, artist).slice(0, 12) : [];
+    artistTracks = foundSongs;
+    if (!sourceTrack && foundSongs[0]?.thumb) $("artistAvatar").src = safeImage(foundSongs[0].thumb);
+    fillGrid("artistSongsGrid", "artistSongsEmpty", foundSongs, "artistSong");
+    fillGrid("artistVideosGrid", "artistVideosEmpty", foundVideos, "video");
+    $("artistBio").textContent = "Artist discovery · " + foundSongs.length + " tracks · " + foundVideos.length + " videos. Verified biography and profile-photo metadata are not exposed by the current Worker yet.";
+  } catch (error) {
+    if (request !== artistSequence) return;
+    $("artistBio").textContent = "Could not load this artist. Check your connection and try again.";
+    $("artistSongsEmpty").textContent = error.message;
+    $("artistVideosEmpty").textContent = "Artist videos unavailable.";
   }
 }
 
