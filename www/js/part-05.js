@@ -141,7 +141,7 @@ async function prepareSearchArtwork(items, requestId) {
   return results;
 }
 
-function bindArtwork(img, track, preserveCurrent = false) {
+function bindArtwork(img, track, preserveCurrent = false, onReady = null) {
   const candidates = [...artworkCandidates(track), FALLBACK_ART];
   const requestId = Number(img.dataset.artworkRequest || 0) + 1;
   img.dataset.artworkRequest = String(requestId);
@@ -150,51 +150,48 @@ function bindArtwork(img, track, preserveCurrent = false) {
   img.alt = "";
   if (!img.getAttribute("src")) img.src = FALLBACK_ART;
   const hadArtwork = img.classList.contains("artwork-ready");
-  if (!preserveCurrent || !hadArtwork) img.classList.remove("artwork-ready");
   img.onerror = null;
 
-  const loadAt = index => {
+  let index = 0;
+  const tryCandidate = () => {
     if (img.dataset.artworkRequest !== String(requestId)) return;
-    const url = candidates[index];
-    if (!url) {
+    if (index >= candidates.length) {
       img.src = FALLBACK_ART;
       img.classList.add("artwork-ready", "artwork-failed");
+      onReady?.(FALLBACK_ART, false);
       return;
     }
+    const url = candidates[index++];
     const loader = new Image();
     loader.decoding = "async";
-    loader.onload = async () => {
-      try { if (loader.decode) await loader.decode(); } catch {}
+    let settled = false;
+    const timer = setTimeout(() => finish(false), 5200);
+    const finish = async ok => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (ok) {
+        try { if (loader.decode) await loader.decode(); } catch {}
+      }
       if (img.dataset.artworkRequest !== String(requestId)) return;
-      img.src = loader.src;
-      img.classList.add("artwork-ready");
-      img.classList.remove("artwork-failed");
+      if (ok && loader.naturalWidth > 24 && loader.naturalHeight > 24) {
+        img.src = loader.src;
+        img.classList.add("artwork-ready");
+        img.classList.remove("artwork-failed");
+        onReady?.(loader.src, true);
+      } else {
+        tryCandidate();
+      }
     };
-    loader.onerror = () => loadAt(index + 1);
+    loader.onload = () => finish(true);
+    loader.onerror = () => finish(false);
     loader.src = url;
   };
 
-  // Keep the previous player cover until the replacement is fully decoded.
-  if (preserveCurrent && hadArtwork) {
-    const oldRequest = img.dataset.artworkRequest;
-    let index = 0;
-    const tryNext = () => {
-      if (img.dataset.artworkRequest !== oldRequest) return;
-      if (index >= candidates.length) return;
-      const loader = new Image();
-      loader.onload = async () => {
-        try { if (loader.decode) await loader.decode(); } catch {}
-        if (img.dataset.artworkRequest !== oldRequest) return;
-        img.src = loader.src;
-        img.classList.add("artwork-ready");
-      };
-      loader.onerror = () => { index++; tryNext(); };
-      loader.src = candidates[index++];
-    };
-    tryNext();
-  } else {
-    loadAt(0);
-  }
+  // Never clear the visible cover during rapid track changes. A timed candidate
+  // fallback prevents a stalled image request from leaving the old cover forever.
+  if (!preserveCurrent || !hadArtwork) img.classList.remove("artwork-failed");
+  tryCandidate();
 }
 
 function isCurrent(track) {
