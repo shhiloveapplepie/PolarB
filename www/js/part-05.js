@@ -85,13 +85,20 @@ const artworkLoadCache = new Map();
 function artworkCandidates(track) {
   if (track?.thumb === FALLBACK_ART || track?.fallbackThumb === FALLBACK_ART) return [FALLBACK_ART];
   const values = [];
-  if (track?.thumb) values.push(safeImage(track.thumb));
-  if (track?.fallbackThumb) values.push(safeImage(track.fallbackThumb));
+  const upgrade = value => {
+    const url = safeImage(value);
+    if (!url || url === FALLBACK_ART) return "";
+    return typeof polarbUpgradeImage === "function" ? polarbUpgradeImage(url, 1280) : url;
+  };
+  // Prefer full-size YouTube thumbnails before small API-provided previews.
   if (track?.id) values.push(
-    `https://i.ytimg.com/vi/${encodeURIComponent(track.id)}/maxresdefault.jpg`,
-    `https://i.ytimg.com/vi/${encodeURIComponent(track.id)}/sddefault.jpg`,
-    `https://i.ytimg.com/vi/${encodeURIComponent(track.id)}/hqdefault.jpg`
+    "https://i.ytimg.com/vi/" + encodeURIComponent(track.id) + "/maxresdefault.jpg",
+    upgrade(track?.thumb),
+    upgrade(track?.fallbackThumb),
+    "https://i.ytimg.com/vi/" + encodeURIComponent(track.id) + "/sddefault.jpg",
+    "https://i.ytimg.com/vi/" + encodeURIComponent(track.id) + "/hqdefault.jpg"
   );
+  else values.push(upgrade(track?.thumb), upgrade(track?.fallbackThumb));
   return [...new Set(values.filter(url => url && url !== FALLBACK_ART))];
 }
 
