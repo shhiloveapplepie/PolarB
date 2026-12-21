@@ -20,9 +20,9 @@ function polarbImageUrl(value, targetSize = 640) {
 }
 function polarbUpgradeImage(url, size = 640) {
   if (!url || !/^https?:/i.test(url)) return url;
-  return url.replace(/=w\\d+-h\\d+[^?#]*/i, "=s" + size + "-c-k-c0x00ffffff-no-rj");
+  return url.replace(/=w\d+-h\d+[^?#]*/i, "=s" + size + "-c-k-c0x00ffffff-no-rj");
 }
-const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function polarbArtistMatches(track, name, browseId) {
   const artists = Array.isArray(track?.artists) ? track.artists : [];
   if (browseId) {
@@ -32,7 +32,7 @@ function polarbArtistMatches(track, name, browseId) {
   const target = polarbNormalizeArtist(name);
   if (!target) return false;
   if (artists.length) return artists.some(item => polarbNormalizeArtist(item.name) === target);
-  return String(track?.artist || track?.metadata || "").split(/\\s[,·•&]\\s|\\s+and\\s+/i).map(polarbNormalizeArtist).includes(target);
+  return String(track?.artist || track?.metadata || "").split(/\s[,·•&]\s|\s+and\s+/i).map(polarbNormalizeArtist).includes(target);
 }
 
 const polarbShuffle = list => {
