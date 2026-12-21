@@ -1522,3 +1522,28 @@ body.intro-ready #quickSection { visibility:visible; }
 
 .expanded-header,.expanded-content { position:relative; z-index:1; }
 .artist-avatar.artwork-ready { opacity:1; }
+
+/* PolarB queue sheet: separate fixed layer with a draggable top handle. */
+.queue-panel.queue-sheet { position:fixed; inset:0; z-index:95; width:100%; max-height:none; overflow-y:auto; margin:0; padding:0 20px max(24px,env(safe-area-inset-bottom)); border:0; border-radius:26px 26px 0 0; background:var(--bg); backdrop-filter:none; -webkit-backdrop-filter:none; transform:translate3d(0,calc(100% + var(--queue-drag,0px)),0); transition:transform 330ms cubic-bezier(.2,.8,.2,1); overscroll-behavior:contain; }
+.queue-panel.queue-sheet.queue-sheet-open { transform:translate3d(0,var(--queue-drag,0px),0); }
+.queue-grab-area { width:100%; height:34px; display:flex; align-items:center; justify-content:center; touch-action:pan-y; cursor:grab; }
+.queue-grab { width:38px; height:4px; border-radius:99px; background:var(--quiet); opacity:.65; }
+.queue-sheet-head { display:flex; align-items:center; justify-content:space-between; padding:10px 0 18px; }
+.queue-eyebrow,.queue-section-label { color:var(--quiet); font-size:9px; font-weight:850; letter-spacing:1.6px; }
+.queue-sheet-head h2 { margin:5px 0 3px; font:800 27px/1.1 "Outfit",sans-serif; }
+.queue-sheet-head p { margin:0; color:var(--muted); font-size:11px; }
+.queue-close { width:38px; height:38px; border-radius:50%; background:var(--surface-2); color:var(--ink); font-size:23px; }
+.queue-modes { display:flex; gap:7px; padding:5px; margin:0 0 22px; border:1px solid var(--line); border-radius:15px; background:var(--surface); }
+.queue-modes button { flex:1; min-height:36px; padding:0 7px; border-radius:10px; color:var(--muted); background:transparent; font-size:10px; font-weight:750; }
+.queue-modes button.active { color:var(--accent-ink); background:var(--accent); }
+.queue-section-label { margin:0 0 8px; }
+.queue-sheet .queue-item { min-height:66px; gap:12px; padding:9px 2px; border-bottom:1px solid var(--line); }
+.queue-sheet .queue-item img { width:48px; height:48px; border-radius:10px; }
+.queue-item-info { min-width:0; flex:1; }
+.queue-item-title { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:12px; }
+.queue-item-artist { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:10px; }
+.queue-item-state { color:var(--accent); font-size:8px; font-weight:850; letter-spacing:1px; }
+.artist-links { display:flex; flex-wrap:wrap; align-items:center; gap:2px; }
+.artist-links .artist-link { padding:0; color:inherit; background:transparent; font:inherit; text-align:left; }
+.artist-links .artist-link:active,.big-artist:active { color:var(--accent); }
+@media (prefers-reduced-motion:reduce) { .queue-panel.queue-sheet { transition:none; } }
