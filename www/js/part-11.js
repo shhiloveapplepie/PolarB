@@ -9,7 +9,7 @@ let polarbQueueSeed = [];
 let polarbPreviousTracks = [];
 const polarbArtistCache = new Map();
 const POLARB_ARTIST_CACHE_TTL = 300000;
-function polarbImageUrl(value, targetSize = 640) {
+function polarbImageUrl(value, targetSize = 1024) {
   if (typeof value === "string") return polarbUpgradeImage(safeImage(value), targetSize);
   if (!value || typeof value !== "object") return "";
   const direct = value.url || value.src || value.thumbnail?.url || value.thumbnail?.thumbnails?.at?.(-1)?.url;
@@ -319,7 +319,7 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (!cached || cached.expires <= Date.now()) polarbArtistCache.set(cacheKey, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
     if (request !== artistSequence) return;
     const profile = data.artist || {};
-    const avatar = polarbImageUrl(profile.avatar) || polarbImageUrl(profile.thumbnail) || polarbImageUrl(profile.thumbnails);
+    const avatar = polarbImageUrl(profile.avatar, 1024) || polarbImageUrl(profile.thumbnail, 1024) || polarbImageUrl(profile.thumbnails, 1024);
     const banner = polarbImageUrl(profile.banner || profile.header || profile.background, 1920);
     const hero = document.querySelector(".artist-hero");
     if (hero && banner) {
@@ -330,9 +330,12 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     } else if (hero) hero.style.removeProperty("--artist-banner");
     if (avatar) {
       const avatarImage = $("artistAvatar");
-      avatarImage.onload = () => avatarImage.classList.add("artwork-ready");
+      avatarImage.loading = "eager";
+      avatarImage.decoding = "async";
+      avatarImage.fetchPriority = "high";
+      avatarImage.onload = async () => { try { if (avatarImage.decode) await avatarImage.decode(); } catch {} if (request === artistSequence) avatarImage.classList.add("artwork-ready"); };
       avatarImage.onerror = () => { avatarImage.onerror = null; avatarImage.src = FALLBACK_ART; avatarImage.classList.add("artwork-ready"); };
-      avatarImage.src = avatar;
+      if (avatarImage.src !== avatar) avatarImage.src = avatar;
     } else {
       $("artistAvatar").src = FALLBACK_ART;
       $("artistAvatar").classList.add("artwork-ready");
@@ -435,66 +438,25 @@ function polarbSetQueueMode(mode) {
 function polarbQueueMarkup() {
   const panel = $("queuePanel");
   panel.classList.add("queue-sheet");
-  panel.innerHTML = '<div class="queue-grab-area" id="queueGrabArea" aria-label="Drag down to close"><div class="queue-grab"></div></div><div class="queue-sheet-head"><div><div class="queue-eyebrow">YOUR LISTENING SESSION</div><h2>Queue</h2><p id="queueSummary">Up next</p></div><button type="button" class="queue-close" id="queueClose" aria-label="Close queue">×</button></div><div class="queue-modes"><button type="button" data-queue-mode="normal">Normal</button><button type="button" data-queue-mode="shuffle">Shuffle</button><button type="button" data-queue-mode="shuffle-song">Shuffle-song</button></div><div class="queue-section-label">PLAYING NEXT</div><div id="queueList"></div>';
+  // Queue is intentionally not draggable: close it with the X button or system Back.
+  panel.innerHTML = '<div class="queue-sheet-head"><div><div class="queue-eyebrow">YOUR LISTENING SESSION</div><h2>Queue</h2><p id="queueSummary">Up next</p></div><button type="button" class="queue-close" id="queueClose" aria-label="Close queue">×</button></div><div class="queue-modes"><button type="button" data-queue-mode="normal">Normal</button><button type="button" data-queue-mode="shuffle">Shuffle</button><button type="button" data-queue-mode="shuffle-song">Shuffle-song</button></div><div class="queue-section-label">PLAYING NEXT</div><div id="queueList"></div>';
   $("queueClose").addEventListener("click", closeQueueSheet);
-  const grab = $("queueGrabArea");
-  const dragSurface = grab;
-  const resetDrag = () => {
-    polarbQueueDrag = null;
-    grab.classList.remove("queue-grab-active");
-    panel.classList.remove("queue-dragging");
-  };
-  dragSurface.addEventListener("pointerdown", event => {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    if (panel.hidden || !panel.classList.contains("queue-sheet-open")) return;
-    event.preventDefault();
-    polarbQueueDrag = { y: event.clientY, lastY: event.clientY, pointerId: event.pointerId };
-    grab.classList.add("queue-grab-active");
-    panel.classList.add("queue-dragging");
-    try { dragSurface.setPointerCapture(event.pointerId); } catch {}
-  });
-  dragSurface.addEventListener("pointermove", event => {
-    if (!polarbQueueDrag || event.pointerId !== polarbQueueDrag.pointerId) return;
-    event.preventDefault();
-    const distance = Math.max(0, event.clientY - polarbQueueDrag.y);
-    polarbQueueDrag.lastY = event.clientY;
-    panel.style.setProperty("--queue-drag", distance + "px");
-  });
-  const end = event => {
-    if (!polarbQueueDrag || (event.pointerId !== undefined && event.pointerId !== polarbQueueDrag.pointerId)) return;
-    const distance = Math.max(0, (event.clientY ?? polarbQueueDrag.lastY) - polarbQueueDrag.y);
-    resetDrag();
-    if (distance > 90) closeQueueSheet();
-    else panel.style.removeProperty("--queue-drag");
-  };
-  dragSurface.addEventListener("pointerup", end);
-  dragSurface.addEventListener("lostpointercapture", () => {
-    if (polarbQueueDrag) {
-      const distance = Math.max(0, polarbQueueDrag.lastY - polarbQueueDrag.y);
-      resetDrag();
-      if (distance > 90) closeQueueSheet();
-      else panel.style.removeProperty("--queue-drag");
-    }
-  });
-  dragSurface.addEventListener("pointercancel", () => {
-    resetDrag();
-    panel.style.removeProperty("--queue-drag");
-  });
   panel.querySelectorAll("[data-queue-mode]").forEach(button => {
     button.addEventListener("click", () => polarbSetQueueMode(button.dataset.queueMode));
   });
 }
-
 function closeQueueSheet() {
   const panel = $("queuePanel");
   if (panel.hidden) return;
   clearTimeout(polarbQueueCloseTimer);
+  panel.classList.add("queue-sheet-closing");
   panel.classList.remove("queue-sheet-open", "queue-dragging");
   $("queueToggle").setAttribute("aria-expanded", "false");
   panel.style.removeProperty("--queue-drag");
   polarbQueueCloseTimer = setTimeout(() => {
     if (!panel.classList.contains("queue-sheet-open")) panel.hidden = true;
-  }, 350);
+    panel.classList.remove("queue-sheet-closing");
+  }, 360);
 }
 
 function toggleQueue() {
@@ -506,6 +468,7 @@ function toggleQueue() {
   }
   clearTimeout(polarbQueueCloseTimer);
   panel.hidden = false;
+  panel.classList.remove("queue-sheet-closing");
   $("queueToggle").setAttribute("aria-expanded", "true");
   renderQueue();
   requestAnimationFrame(() => panel.classList.add("queue-sheet-open"));
