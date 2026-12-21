@@ -1701,8 +1701,6 @@ body::before { animation:none !important; }
 .splash-track span{display:block;width:38%;height:100%;border-radius:inherit;background:var(--accent,#a8d9dc);animation:polarb-splash-load 1.05s ease-in-out infinite alternate;}
 .app-splash p{margin:0;color:var(--muted,#a0b0b8);font-size:11px;letter-spacing:.03em;}
 @keyframes polarb-splash-load{from{transform:translateX(-5%)}to{transform:translateX(175%)}}
-/* Keep the mini-player artwork palette out of the text area. */
-.mini-player::before{content:none!important;display:none!important;}
 /* Explicitly restore the full player as a top-level interactive surface. */
 .expanded{display:flex;z-index:120;}
 .expanded.show{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;}
@@ -1712,3 +1710,16 @@ body::before { animation:none !important; }
 /* Mini-player title is a transparent control, not a highlighted button chip. */
 .mini-title{display:block;width:100%;min-width:0;padding:0;margin:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;text-align:left;appearance:none;-webkit-appearance:none;color:var(--ink);}
 .mini-title:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+
+
+/* Artwork-backed player canvas; keep the mini-player title area clean. */
+.mini-player::before{content:none!important;display:none!important;}
+.expanded{transform:translate3d(0,var(--player-drag,0px),0);transition:opacity 190ms ease,transform 260ms var(--motion-smooth),visibility 190ms;}
+.expanded.player-dragging{transition:none!important;}
+.expanded::before{z-index:0;inset:-10%;background-image:var(--player-artwork,none);background-size:cover;background-position:center;opacity:.2;filter:blur(42px) saturate(1.2);transform:scale(1.08);animation:none;}
+.expanded::after{z-index:0;background:linear-gradient(180deg,rgba(8,13,17,.58),rgba(8,13,17,.76));}
+.expanded .expanded-header,.expanded .expanded-content{position:relative;z-index:1;}
+.artist-hero::before{background-image:var(--artist-banner,none);background-size:cover;background-position:center 38%;}
+.artist-avatar{image-rendering:auto;}
+.queue-grab-area{touch-action:none;}
+@media(prefers-reduced-motion:reduce){.expanded{transition:none!important;}}
