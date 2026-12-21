@@ -1547,3 +1547,11 @@ body.intro-ready #quickSection { visibility:visible; }
 .artist-links .artist-link { padding:0; color:inherit; background:transparent; font:inherit; text-align:left; }
 .artist-links .artist-link:active,.big-artist:active { color:var(--accent); }
 @media (prefers-reduced-motion:reduce) { .queue-panel.queue-sheet { transition:none; } }
+
+.queue-sheet .queue-item { cursor:pointer; }
+.queue-sheet .queue-row-play { width:34px; height:34px; flex:none; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; color:var(--ink); background:var(--surface); font-size:12px; transition:transform 160ms var(--motion-smooth),background 160ms ease,color 160ms ease; }
+.queue-sheet .queue-row-play:active { transform:scale(.9); color:var(--accent); background:var(--wash); }
+.queue-sheet .queue-item-artist.artist-links { min-width:0; display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.queue-sheet .queue-artist-link { padding:0; color:var(--muted); background:transparent; font:inherit; }
+.queue-sheet .queue-artist-link:active { color:var(--accent); }
+.big-artist.artist-link { cursor:pointer; }
