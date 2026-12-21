@@ -47,6 +47,61 @@ function setPlaybackState(state) {
   $("dockArtist").textContent = track ? `${label} · ${track.artist}` : "Choose a song to start.";
 }
 
+const polarbPaletteCache = new Map();
+function polarbColorFromRgb(r, g, b) {
+  const lift = value => Math.max(0, Math.min(255, Math.round(value)));
+  return "rgb(" + lift(r) + " " + lift(g) + " " + lift(b) + ")";
+}
+async function polarbExtractArtworkPalette(url) {
+  if (!url) return null;
+  if (polarbPaletteCache.has(url)) return polarbPaletteCache.get(url);
+  const result = await new Promise(resolve => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.decoding = "async";
+    image.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 24;
+        const context = canvas.getContext("2d", { willReadFrequently: true });
+        if (!context) return resolve(null);
+        context.drawImage(image, 0, 0, 24, 24);
+        const pixels = context.getImageData(0, 0, 24, 24).data;
+        const buckets = new Map();
+        let totalR = 0, totalG = 0, totalB = 0, count = 0;
+        for (let i = 0; i < pixels.length; i += 16) {
+          const alpha = pixels[i + 3] / 255;
+          if (alpha < .65) continue;
+          const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          if (max < 24 || max > 246 || max - min < 12) continue;
+          const key = [r >> 5, g >> 5, b >> 5].join(":");
+          const bucket = buckets.get(key) || { r: 0, g: 0, b: 0, n: 0, score: 0 };
+          bucket.r += r; bucket.g += g; bucket.b += b; bucket.n++;
+          bucket.score += (max - min) * .55 + max * .18;
+          buckets.set(key, bucket);
+          totalR += r; totalG += g; totalB += b; count++;
+        }
+        if (!count) return resolve(null);
+        const ranked = [...buckets.values()].sort((a,b) => b.score - a.score);
+        const first = ranked[0];
+        const second = ranked.find(item => Math.abs(item.r / item.n - first.r / first.n) + Math.abs(item.g / item.n - first.g / first.n) + Math.abs(item.b / item.n - first.b / first.n) > 72) || ranked[1] || first;
+        resolve({
+          primary: polarbColorFromRgb(first.r / first.n, first.g / first.n, first.b / first.n),
+          secondary: polarbColorFromRgb(second.r / second.n, second.g / second.n, second.b / second.n),
+          average: polarbColorFromRgb(totalR / count, totalG / count, totalB / count)
+        });
+      } catch { resolve(null); }
+    };
+    image.onerror = () => resolve(null);
+    image.src = url;
+  });
+  if (result) {
+    polarbPaletteCache.set(url, result);
+    if (polarbPaletteCache.size > 48) polarbPaletteCache.delete(polarbPaletteCache.keys().next().value);
+  }
+  return result;
+}
 function setTrackInfo(track) {
   $("dockTitle").textContent = track.title;
   const primaryArtist = track.artists?.[0] || { name: track.artist, browseId: "" };
@@ -69,6 +124,14 @@ function setTrackInfo(track) {
     $("miniPlayer").style.setProperty("--dock-artwork", value);
     $("expandedPlayer").style.setProperty("--player-artwork", value);
     $("appContent").style.setProperty("--ambient-artwork", value);
+    void polarbExtractArtworkPalette(safe).then(palette => {
+      if (!palette || !isCurrent(track)) return;
+      for (const element of [$("miniPlayer"), $("expandedPlayer"), $("appContent")]) {
+        element.style.setProperty("--artwork-primary", palette.primary);
+        element.style.setProperty("--artwork-secondary", palette.secondary);
+        element.style.setProperty("--artwork-average", palette.average);
+      }
+    });
   };
   bindArtwork($("dockCover"), track, true, applyArtworkAmbience);
   bindArtwork($("bigCover"), track, true);
