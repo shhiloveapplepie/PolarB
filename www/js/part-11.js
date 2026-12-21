@@ -18,9 +18,9 @@ function polarbImageUrl(value, targetSize = 1024) {
   const best = Array.isArray(list) ? list.filter(item => item?.url).sort((a,b)=>((b.width||0)*(b.height||0))-((a.width||0)*(a.height||0)))[0] : null;
   return best?.url ? polarbUpgradeImage(safeImage(best.url), targetSize) : "";
 }
-function polarbUpgradeImage(url, size = 640) {
+function polarbUpgradeImage(url, size = 1024) {
   if (!url || !/^https?:/i.test(url)) return url;
-  return url.replace(/=w\d+-h\d+[^?#]*/i, "=s" + size + "-c-k-c0x00ffffff-no-rj");
+  return url.replace(/=(?:w\d+-h\d+|s\d+)(?:-[^?&#]*)?/i, "=s" + size + "-c-k-c0x00ffffff-no-rj");
 }
 const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function polarbArtistMatches(track, name, browseId) {
