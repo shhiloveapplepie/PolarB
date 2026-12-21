@@ -229,6 +229,10 @@ function startTrack(track) {
     return;
   }
   player.loadVideoById({ videoId: track.id });
+  const artistButton = $("bigArtist");
+  const primaryArtist = track.artists?.[0] || { name: track.artist, browseId: "" };
+  artistButton.textContent = primaryArtist.name || track.artist;
+  artistButton.onclick = () => openArtistPage(primaryArtist.name || track.artist, track, primaryArtist.browseId || "");
   renderQueueIfOpen();
 }
 
@@ -341,7 +345,7 @@ function renderQueue() {
     play.className = "queue-row-play";
     play.setAttribute("aria-label", "Play " + track.title);
     play.textContent = "▶";
-    play.addEventListener("click", () => {
+    const selectQueueTrack = () => {
       const next = playlist[index];
       const remaining = playlist.slice(index + 1);
       polarbPreviousTracks.push(playlist[currentIndex]);
@@ -350,7 +354,10 @@ function renderQueue() {
       if (polarbQueueMode === "shuffle-song") playlist = [next, ...polarbShuffle(remaining)];
       startTrack(next);
       renderQueue();
-    });
+    };
+    row.addEventListener("click", selectQueueTrack);
+    row.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectQueueTrack(); } });
+    play.addEventListener("click", event => { event.stopPropagation(); selectQueueTrack(); });
     row.append(img, info, state, play);
     list.append(row);
   });
