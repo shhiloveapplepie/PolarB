@@ -64,7 +64,11 @@
   <button class="artist-back" type="button" onclick="handleAppBack()"><span>←</span> Back</button>
   <section class="artist-hero">
    <div class="artist-avatar-wrap"><img id="artistAvatar" class="artist-avatar" alt=""></div>
-   <div class="artist-heading"><div class="artist-kicker">ARTIST</div><h1 id="artistName" class="search-heading">Artist</h1><p id="artistBio" class="search-caption">Discover music and videos from this artist.</p><a id="artistYoutubeLink" class="artist-youtube" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+   <div class="artist-heading"><div class="artist-kicker">ARTIST</div><h1 id="artistName" class="search-heading">Artist</h1><div id="artistStats" class="artist-stats">Artist profile</div><a id="artistYoutubeLink" class="artist-youtube" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+  </section>
+  <section class="artist-bio-block" aria-label="Artist biography">
+   <p id="artistBio">Discover music and videos from this artist.</p>
+   <button id="artistBioToggle" class="artist-bio-toggle" type="button" hidden>See more</button>
   </section>
   <section class="section"><div class="section-head"><div><h2 class="section-heading">Top songs</h2><p class="section-label">Tracks found for this artist.</p></div></div><div id="artistSongsGrid" class="grid"></div><div id="artistSongsEmpty" class="empty">Loading artist songs…</div></section>
   <section class="section"><div class="section-head"><div><h2 class="section-heading">Videos</h2><p class="section-label">Music videos and performances.</p></div></div><div id="artistVideosGrid" class="grid"></div><div id="artistVideosEmpty" class="empty">Loading artist videos…</div></section>
@@ -74,7 +78,7 @@
 </main>
 <div class="mini-player" id="miniPlayer">
  <img id="dockCover" class="mini-cover" alt="">
- <button class="mini-info" onclick="openPlayer()"><div id="dockTitle" class="mini-title">PolarB Music</div><div id="dockArtist" class="mini-artist">Choose a song to start.</div></button>
+ <div class="mini-info"><button id="dockTitle" class="mini-title" type="button" onclick="openPlayer()">PolarB Music</button><button id="dockArtist" class="mini-artist artist-link" type="button">Choose a song to start.</button></div>
  <div class="mini-actions">
   <button class="mini-action" onclick="previousSong()" aria-label="Previous"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.5v9l-1-.6v-7.8zM13 3.5v9L5 8z"/></svg></button>
   <button id="dockPlay" class="mini-play" onclick="togglePlay()" aria-label="Play"></button>
