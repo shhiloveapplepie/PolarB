@@ -6,7 +6,7 @@
 
 const $ = id => document.getElementById(id);
 const WORKER_URL = "https://polarb.ayolahbisa13.workers.dev";
-const WORKER_SEARCH_PATH = "/";
+const WORKER_SEARCH_PATH = "/search";
 const FALLBACK_ART = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237657e8'/%3E%3Cstop offset='1' stop-color='%23fb8b78'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23g)'/%3E%3Cpath d='M165 110v155a45 45 0 1 1-22-39V145l130-28v128a45 45 0 1 1-22-39V90z' fill='white' opacity='.88'/%3E%3C/svg%3E";
 const ICON = {
   play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></svg>',
