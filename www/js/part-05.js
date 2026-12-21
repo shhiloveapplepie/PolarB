@@ -117,6 +117,7 @@ function testArtwork(url, timeout = 6500) {
     image.src = url;
   });
   artworkLoadCache.set(url, promise);
+  promise.then(ok => { if (!ok && artworkLoadCache.get(url) === promise) artworkLoadCache.delete(url); });
   return promise;
 }
 
