@@ -14,7 +14,7 @@ function polarbImageUrl(value) {
   if (!value || typeof value !== "object") return "";
   const direct = value.url || value.src || value.thumbnail?.url || value.thumbnail?.thumbnails?.at?.(-1)?.url;
   if (direct) return safeImage(direct);
-  const list = value.thumbnails || value.avatar?.thumbnails || value.thumbnail?.thumbnails || [];
+  const list = Array.isArray(value) ? value : (value.thumbnails || value.avatar?.thumbnails || value.thumbnail?.thumbnails || []);
   const best = Array.isArray(list) ? list.filter(item => item?.url).sort((a,b)=>(b.width||0)-(a.width||0))[0] : null;
   return best?.url ? safeImage(best.url) : "";
 }
