@@ -75,7 +75,9 @@ function setTrackInfo(track) {
 
 function addHistory(track) {
   history = [track, ...history.filter(item => item.id !== track.id)].slice(0, 40);
+  playCounts[track.id] = (Number(playCounts[track.id]) || 0) + 1;
   saveStore("polarb_history", history);
+  saveStore("polarb_play_counts", playCounts);
   renderAll();
 }
 
