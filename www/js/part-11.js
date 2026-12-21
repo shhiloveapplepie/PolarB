@@ -224,15 +224,15 @@ function startTrack(track) {
   isPlaying = false;
   setPlaybackState("loading");
   updatePlayButtons();
+  const artistButton = $("bigArtist");
+  const primaryArtist = track.artists?.[0] || { name: track.artist, browseId: "" };
+  artistButton.textContent = primaryArtist.name || track.artist;
+  artistButton.onclick = () => openArtistPage(primaryArtist.name || track.artist, track, primaryArtist.browseId || "");
   if (!playerReady) {
     toast("YouTube player is still loading.");
     return;
   }
   player.loadVideoById({ videoId: track.id });
-  const artistButton = $("bigArtist");
-  const primaryArtist = track.artists?.[0] || { name: track.artist, browseId: "" };
-  artistButton.textContent = primaryArtist.name || track.artist;
-  artistButton.onclick = () => openArtistPage(primaryArtist.name || track.artist, track, primaryArtist.browseId || "");
   renderQueueIfOpen();
 }
 
