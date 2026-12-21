@@ -83,12 +83,28 @@ function init() {
   document.head.appendChild(script);
   renderAll();
   // Start only after fonts and layout are ready; pending CSS hides every animated item before first paint.
-  Promise.resolve(document.fonts?.ready).catch(() => {}).then(() => {
+  const appSplash = $("appSplash");
+  const pageLoaded = document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise(resolve => window.addEventListener("load", resolve, { once: true }));
+  const fontsLoaded = Promise.race([
+    Promise.resolve(document.fonts?.ready).catch(() => {}),
+    new Promise(resolve => setTimeout(resolve, 3200))
+  ]);
+  Promise.all([pageLoaded, fontsLoaded]).then(() => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.documentElement.classList.remove("polarb-intro-pending");
       document.body.classList.add("intro-ready");
+      appSplash?.classList.add("is-hidden");
+      setTimeout(() => appSplash?.remove(), 260);
     }));
   });
+  // Never leave the app behind the splash if a remote font or image stalls.
+  setTimeout(() => {
+    document.documentElement.classList.remove("polarb-intro-pending");
+    appSplash?.classList.add("is-hidden");
+    setTimeout(() => appSplash?.remove(), 260);
+  }, 7000);
 }
 
 init();
