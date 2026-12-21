@@ -30,9 +30,14 @@ function makeCard(track, type) {
   const title = document.createElement("div");
   title.className = "track-name";
   title.textContent = track.title;
-  const artist = document.createElement("div");
-  artist.className = "track-artist";
+  const artist = document.createElement("button");
+  artist.type = "button";
+  artist.className = "track-artist artist-link";
   artist.textContent = track.artist;
+  artist.addEventListener("click", event => {
+    event.stopPropagation();
+    openArtistPage(track.artist, track);
+  });
   const time = document.createElement("div");
   time.className = "track-duration";
   time.textContent = track.duration ? formatTime(track.duration) : "Duration unavailable";
