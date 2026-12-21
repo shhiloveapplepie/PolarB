@@ -389,7 +389,6 @@ function startTrack(track) {
   isSeeking = false;
   addHistory(track);
   isPlaying = false;
-  setPlaybackState("loading");
   updatePlayButtons();
   const artistButton = $("bigArtist");
   const primaryArtist = track.artists?.[0] || { name: track.artist, browseId: "" };
