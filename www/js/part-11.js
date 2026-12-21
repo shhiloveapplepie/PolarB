@@ -281,6 +281,8 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
   browseId = browseId || matchedArtist?.browseId || "";
   const request = ++artistSequence;
   artistReturnPage = activePageId === "artistPage" ? artistReturnPage : activePageId;
+  // Artist is a destination, not a layer behind the player.
+  if ($("expandedPlayer")?.classList.contains("show")) closePlayer();
   navigate("artistPage");
   $("artistName").textContent = artistName;
   $("artistBio").textContent = "Loading artist profile…";
