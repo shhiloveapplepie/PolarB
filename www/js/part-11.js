@@ -9,6 +9,15 @@ let polarbQueueSeed = [];
 let polarbPreviousTracks = [];
 const polarbArtistCache = new Map();
 const POLARB_ARTIST_CACHE_TTL = 300000;
+function polarbImageUrl(value) {
+  if (typeof value === "string") return safeImage(value);
+  if (!value || typeof value !== "object") return "";
+  const direct = value.url || value.src || value.thumbnail?.url || value.thumbnail?.thumbnails?.at?.(-1)?.url;
+  if (direct) return safeImage(direct);
+  const list = value.thumbnails || value.avatar?.thumbnails || value.thumbnail?.thumbnails || [];
+  const best = Array.isArray(list) ? list.filter(item => item?.url).sort((a,b)=>(b.width||0)-(a.width||0))[0] : null;
+  return best?.url ? safeImage(best.url) : "";
+}
 const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function polarbArtistMatches(track, name, browseId) {
   const artists = Array.isArray(track?.artists) ? track.artists : [];
@@ -180,7 +189,7 @@ function fillArtistReleaseGrid(gridId, emptyId, items, label) {
     img.loading = "lazy";
     img.decoding = "async";
     img.alt = "";
-    img.src = album.thumbnail?.url || album.thumbnails?.[0]?.url || FALLBACK_ART;
+    img.src = polarbImageUrl(album.thumbnail) || polarbImageUrl(album.thumbnails) || FALLBACK_ART;
     img.onerror = () => { img.onerror = null; img.src = FALLBACK_ART; };
     art.append(img);
     const info = document.createElement("div");
@@ -232,7 +241,7 @@ async function fillRelatedArtists(items) {
     img.loading = "lazy";
     img.decoding = "async";
     img.alt = "";
-    img.src = artist.thumbnail?.url || artist.thumbnails?.[0]?.url || FALLBACK_ART;
+    img.src = polarbImageUrl(artist.thumbnail) || polarbImageUrl(artist.thumbnails) || FALLBACK_ART;
     img.onerror = () => { img.onerror = null; img.src = FALLBACK_ART; };
     art.append(img);
     const info = document.createElement("div");
@@ -254,7 +263,7 @@ async function fillRelatedArtists(items) {
     const cached = polarbArtistCache.get(key);
     const data = cached && cached.expires > Date.now() ? cached.data : await polarbWorker("/artist", { name: artist.name, browseId: artist.browseId || "" }, 10000);
     if (!cached) polarbArtistCache.set(key, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
-    const best = (data?.artist?.thumbnails || []).slice().sort((a,b)=>(b.width||0)-(a.width||0))[0]?.url;
+    const best = polarbImageUrl(data?.artist?.avatar) || polarbImageUrl(data?.artist?.thumbnail) || polarbImageUrl(data?.artist?.thumbnails);
     if (best) {
       const image = [...grid.querySelectorAll(".related-artist-card")].find(node => node.querySelector(".track-name")?.textContent === artist.name)?.querySelector("img");
       if (image) image.src = best;
@@ -293,13 +302,18 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (!cached || cached.expires <= Date.now()) polarbArtistCache.set(cacheKey, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
     if (request !== artistSequence) return;
     const profile = data.artist || {};
-    const avatar = (profile.thumbnails || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url;
+    const avatar = polarbImageUrl(profile.avatar) || polarbImageUrl(profile.thumbnail) || polarbImageUrl(profile.thumbnails);
     const banner = profile.banner?.url || profile.header?.url || profile.background?.url || "";
     const hero = document.querySelector(".artist-hero");
     if (hero && banner) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(banner) + ")");
     else if (hero) hero.style.removeProperty("--artist-banner");
     if (avatar) {
-      $("artistAvatar").src = avatar;
+      const avatarImage = $("artistAvatar");
+      avatarImage.onload = () => avatarImage.classList.add("artwork-ready");
+      avatarImage.onerror = () => { avatarImage.onerror = null; avatarImage.src = FALLBACK_ART; avatarImage.classList.add("artwork-ready"); };
+      avatarImage.src = avatar;
+    } else {
+      $("artistAvatar").src = FALLBACK_ART;
       $("artistAvatar").classList.add("artwork-ready");
     }
     if (profile.browseId) {
