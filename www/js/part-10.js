@@ -82,8 +82,13 @@ function init() {
   script.onerror = () => toast("Could not load YouTube player API.");
   document.head.appendChild(script);
   renderAll();
-  // Run the one-time home entrance choreography after the first paint.
-  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("intro-ready")));
+  // Start only after fonts and layout are ready; pending CSS hides every animated item before first paint.
+  Promise.resolve(document.fonts?.ready).catch(() => {}).then(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.documentElement.classList.remove("polarb-intro-pending");
+      document.body.classList.add("intro-ready");
+    }));
+  });
 }
 
 init();
