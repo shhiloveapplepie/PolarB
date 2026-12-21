@@ -47,7 +47,7 @@
    <button class="result-tab" type="button" aria-pressed="false" data-filter="all" onclick="switchResultTab('all')">All</button>
   </div>
   <div id="searchLoading" class="loading-line" hidden></div>
-  <section id="songResults"><div class="section-head"><div><h2 class="section-heading">Songs</h2><p class="section-label" id="songsSubtitle">Official songs and Art Tracks.</p></div><span class="count" id="songsCount">0 tracks</span></div><div id="songsGrid" class="grid"></div><div id="songsEmpty" class="empty">Search for something you love.</div></section>
+  <section id="songResults"><div class="section-head"><div><h2 class="section-heading">Songs</h2><p class="section-label" id="songsSubtitle">Official songs and Art Tracks.</p></div><div class="result-tools"><span class="count" id="songsCount">0 tracks</span><div class="filter-wrap"><button class="filter-trigger" id="songFilterButton" type="button" aria-haspopup="true" aria-expanded="false" onclick="toggleSongFilter()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M7 12h10m-7 6h4"/><path d="m17 4 3 2-3 2"/></svg><span>Filter</span></button><div class="filter-menu" id="songFilterMenu" hidden><div class="filter-menu-title">Sort tracks</div><button type="button" data-sort="relevance" class="filter-option active" onclick="setSongSort('relevance')">Best match</button><button type="button" data-sort="popular" class="filter-option" onclick="setSongSort('popular')">Popular for you</button><button type="button" data-sort="liked" class="filter-option" onclick="setSongSort('liked')">Most liked</button><button type="button" data-sort="listened" class="filter-option" onclick="setSongSort('listened')">Most listened</button><button type="button" data-sort="artist" class="filter-option" onclick="setSongSort('artist')">Artist A–Z</button><p class="filter-note">Popularity uses your local likes and listening history.</p></div></div></div></div><div id="songsGrid" class="grid"></div><div id="songsEmpty" class="empty">Search for something you love.</div></section>
   <section id="videoResults" class="section"><div class="section-head"><div><h2 class="section-heading">Videos</h2><p class="section-label" id="videosSubtitle">Music videos and performances.</p></div><span class="count" id="videosCount">0 videos</span></div><div id="videosGrid" class="grid"></div><div id="videosEmpty" class="empty">No videos to show yet.</div></section>
  </div>
 </section>
@@ -56,6 +56,18 @@
   <h1 class="search-heading">Your Library</h1><p class="search-caption">Your music, saved on this device.</p>
   <section><div class="section-head"><div><h2 class="section-heading">Liked Songs</h2><p class="section-label">Your personal collection.</p></div><span class="count" id="libraryCount">0 tracks</span></div><div id="libraryGrid" class="grid"></div><div id="libraryEmpty" class="empty"><strong>No liked songs yet.</strong>Tap the heart on a track to save it here.</div></section>
   <section class="section"><div class="section-head"><div><h2 class="section-heading">Recently Played</h2><p class="section-label">Your listening history.</p></div></div><div id="historyGrid" class="grid"></div><div id="historyEmpty" class="empty">Your listening history will appear here.</div></section>
+ </div>
+</section>
+<section class="page" id="artistPage">
+ <div class="page-inner">
+  <button class="artist-back" type="button" onclick="handleAppBack()"><span>←</span> Back</button>
+  <section class="artist-hero">
+   <div class="artist-avatar-wrap"><img id="artistAvatar" class="artist-avatar" alt=""></div>
+   <div class="artist-heading"><div class="artist-kicker">ARTIST</div><h1 id="artistName" class="search-heading">Artist</h1><p id="artistBio" class="search-caption">Discover music and videos from this artist.</p><a id="artistYoutubeLink" class="artist-youtube" href="#" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
+  </section>
+  <section class="section"><div class="section-head"><div><h2 class="section-heading">Top songs</h2><p class="section-label">Tracks found for this artist.</p></div></div><div id="artistSongsGrid" class="grid"></div><div id="artistSongsEmpty" class="empty">Loading artist songs…</div></section>
+  <section class="section"><div class="section-head"><div><h2 class="section-heading">Videos</h2><p class="section-label">Music videos and performances.</p></div></div><div id="artistVideosGrid" class="grid"></div><div id="artistVideosEmpty" class="empty">Loading artist videos…</div></section>
+  <section class="section"><div class="section-head"><div><h2 class="section-heading">Albums & singles</h2><p class="section-label">Album discovery needs verified channel metadata.</p></div></div><div class="empty">The current search endpoint does not expose verified album or artist biography metadata yet.</div></section>
  </div>
 </section>
 </main>
