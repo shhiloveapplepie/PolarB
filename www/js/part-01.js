@@ -17,7 +17,7 @@ let songs = [];
 let videos = [];
 let liked = [];
 let history = [];
-let playCounts = loadStore("polarb_play_counts", {});
+let playCounts = (() => { try { const value = JSON.parse(localStorage.getItem("polarb_play_counts") || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } })();
 let searchBaseSongs = [];
 let songSortMode = "relevance";
 let artistSequence = 0;
