@@ -1642,3 +1642,51 @@ body::before { animation:none !important; }
 @media (prefers-reduced-motion:reduce) {
   .app-content::before,.app-content::after { animation:none !important; }
 }
+
+
+/* Artwork-reactive ambience: palette is sampled once per cover and cached. */
+.mini-player { isolation:isolate; }
+.mini-player::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-18px;
+  background:
+    radial-gradient(ellipse at 18% 50%,color-mix(in srgb,var(--artwork-primary,var(--accent)) 48%,transparent),transparent 58%),
+    radial-gradient(ellipse at 88% 30%,color-mix(in srgb,var(--artwork-secondary,var(--surface-3)) 35%,transparent),transparent 56%),
+    var(--dock);
+  opacity:.72;
+  pointer-events:none;
+  transition:background-color 450ms ease,opacity 450ms ease;
+}
+.expanded {
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 8%,color-mix(in srgb,var(--artwork-primary,var(--accent)) 23%,transparent),transparent 54%),
+    radial-gradient(ellipse at 95% 55%,color-mix(in srgb,var(--artwork-secondary,var(--surface-3)) 15%,transparent),transparent 48%),
+    var(--bg);
+  transition:opacity 190ms,transform 220ms var(--ease),visibility 190ms,background-color 450ms ease;
+}
+.expanded::before {
+  content:"";
+  position:fixed;
+  z-index:-1;
+  inset:-12%;
+  background:
+    radial-gradient(ellipse at 48% 15%,color-mix(in srgb,var(--artwork-primary,var(--accent)) 38%,transparent),transparent 48%),
+    radial-gradient(ellipse at 85% 60%,color-mix(in srgb,var(--artwork-secondary,var(--surface-3)) 24%,transparent),transparent 44%);
+  opacity:.52;
+  filter:blur(34px);
+  pointer-events:none;
+  transition:opacity 500ms ease;
+}
+.app-content {
+  background:
+    radial-gradient(ellipse at 92% 0%,color-mix(in srgb,var(--artwork-primary,var(--accent)) 12%,transparent),transparent 48%),
+    radial-gradient(ellipse at 4% 100%,color-mix(in srgb,var(--artwork-secondary,var(--surface-3)) 9%,transparent),transparent 42%);
+  transition:background-color 500ms ease;
+}
+@media (max-width:760px) {
+  .expanded::before { filter:blur(20px); opacity:.4; }
+  .mini-player::before { opacity:.58; }
+}
