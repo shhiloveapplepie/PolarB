@@ -49,10 +49,16 @@ function setPlaybackState(state) {
 
 function setTrackInfo(track) {
   $("dockTitle").textContent = track.title;
+  const primaryArtist = track.artists?.[0] || { name: track.artist, browseId: "" };
   $("dockArtist").textContent = track.artist;
+  $("dockArtist").onclick = event => {
+    event.stopPropagation();
+    openArtistPage(primaryArtist.name || track.artist, track, primaryArtist.browseId || "");
+  };
   $("bigTitle").textContent = track.title;
-  $("bigArtist").textContent = track.artist;
-  $("bigArtist").setAttribute("aria-label", `Open artist ${track.artist}`);
+  $("bigArtist").textContent = primaryArtist.name || track.artist;
+  $("bigArtist").onclick = () => openArtistPage(primaryArtist.name || track.artist, track, primaryArtist.browseId || "");
+  $("bigArtist").setAttribute("aria-label", `Open artist ${primaryArtist.name || track.artist}`);
   $("bigCover").alt = "";
   $("dockCover").alt = "";
   // Update artwork ambience only after a current-track image has loaded and decoded.
