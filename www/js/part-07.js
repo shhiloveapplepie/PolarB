@@ -118,6 +118,7 @@ async function openArtistPage(name, sourceTrack = null) {
   const artist = String(name || "").trim();
   if (!artist || artist === "Unknown artist") return;
   const request = ++artistSequence;
+  artistReturnPage = activePageId === "artistPage" ? artistReturnPage : activePageId;
   navigate("artistPage");
   $("artistName").textContent = artist;
   $("artistBio").textContent = "Finding songs and videos for this artist…";
