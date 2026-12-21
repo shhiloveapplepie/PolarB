@@ -205,7 +205,7 @@ function fillArtistReleases(fallback) {
   fillArtistReleaseGrid("artistSinglesGrid", "artistSinglesEmpty", singles, "singles");
 }
 
-function fillRelatedArtists(items) {
+async function fillRelatedArtists(items) {
   const grid = $("relatedArtistsGrid");
   const empty = $("relatedArtistsEmpty");
   grid.replaceChildren();
@@ -248,6 +248,18 @@ function fillRelatedArtists(items) {
     fragment.append(button);
   }
   grid.append(fragment);
+  const missing = unique.filter(item => !(item.thumbnail?.url || item.thumbnails?.length)).slice(0, 8);
+  await Promise.allSettled(missing.map(async artist => {
+    const key = artist.browseId || polarbNormalizeArtist(artist.name);
+    const cached = polarbArtistCache.get(key);
+    const data = cached && cached.expires > Date.now() ? cached.data : await polarbWorker("/artist", { name: artist.name, browseId: artist.browseId || "" }, 10000);
+    if (!cached) polarbArtistCache.set(key, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
+    const best = (data?.artist?.thumbnails || []).slice().sort((a,b)=>(b.width||0)-(a.width||0))[0]?.url;
+    if (best) {
+      const image = [...grid.querySelectorAll(".related-artist-card")].find(node => node.querySelector(".track-name")?.textContent === artist.name)?.querySelector("img");
+      if (image) image.src = best;
+    }
+  }));
 }
 async function openArtistPage(name, sourceTrack = null, browseId = "") {
   const artistName = String(name || "").trim();
