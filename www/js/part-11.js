@@ -137,7 +137,7 @@ function makeCard(track, type) {
     else if (type === "video") playVideo(track);
     else playSong(track);
   };
-  card.addEventListener("click", playTrack);
+  card.addEventListener("click", event => { if (event.target.closest("button.artist-link")) return; playTrack(); });
   card.addEventListener("keydown", event => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -147,15 +147,93 @@ function makeCard(track, type) {
   return card;
 }
 
-function fillArtistReleases(albums) {
-  const render=(gridId,emptyId,items,label)=>{
-    const grid=$(gridId);grid.replaceChildren();$(emptyId).hidden=items.length>0;
-    if(!items.length)$(emptyId).textContent="No "+label+" found.";
-    items.forEach(album=>{
-    const card=document.createElement("a");card.className="music-card artist-album-card";card.href=album.url||"#";card.target="_blank";card.rel="noopener";
-    const art=document.createElement("div");art.className="art";const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.alt="";img.src=album.thumbnail?.url||FALLBACK_ART;img.onerror=()=>{img.src=FALLBACK_ART};art.append(img);
-    const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-name";title.textContent=album.title||"Untitled release";const meta=document.createElement("div");meta.className="track-artist";meta.textContent=album.subtitleText||album.artistText||"Album / Single";info.append(title,meta);card.append(art,info);grid.append(card);
-  });
+function fillArtistReleaseGrid(gridId, emptyId, items, label) {
+  const grid = $(gridId);
+  const empty = $(emptyId);
+  grid.replaceChildren();
+  empty.hidden = items.length > 0;
+  if (!items.length) empty.textContent = "No " + label + " found.";
+  const fragment = document.createDocumentFragment();
+  for (const album of items) {
+    const card = document.createElement("a");
+    card.className = "music-card artist-album-card";
+    card.href = album.url || (album.browseId ? "https://music.youtube.com/browse/" + encodeURIComponent(album.browseId) : "https://music.youtube.com/search?q=" + encodeURIComponent(album.title || ""));
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+    const art = document.createElement("div");
+    art.className = "art";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    img.src = album.thumbnail?.url || album.thumbnails?.[0]?.url || FALLBACK_ART;
+    img.onerror = () => { img.onerror = null; img.src = FALLBACK_ART; };
+    art.append(img);
+    const info = document.createElement("div");
+    info.className = "track-info";
+    const title = document.createElement("div");
+    title.className = "track-name";
+    title.textContent = album.title || "Untitled release";
+    const meta = document.createElement("div");
+    meta.className = "track-artist";
+    meta.textContent = album.subtitleText || album.artistText || album.year || label;
+    info.append(title, meta);
+    card.append(art, info);
+    fragment.append(card);
+  }
+  grid.append(fragment);
+}
+
+function fillArtistReleases(fallback) {
+  const albums = Array.isArray(fallback?.albums) ? fallback.albums : [];
+  const singles = Array.isArray(fallback?.singles) ? fallback.singles : [];
+  fillArtistReleaseGrid("artistAlbumsGrid", "artistAlbumsEmpty", albums, "albums");
+  fillArtistReleaseGrid("artistSinglesGrid", "artistSinglesEmpty", singles, "singles");
+}
+
+function fillRelatedArtists(items) {
+  const grid = $("relatedArtistsGrid");
+  const empty = $("relatedArtistsEmpty");
+  grid.replaceChildren();
+  const unique = [];
+  const seen = new Set();
+  for (const item of Array.isArray(items) ? items : []) {
+    const id = item?.browseId || item?.id || "";
+    const name = String(item?.name || item?.title || "").trim();
+    if (!name || seen.has(id || name.toLowerCase())) continue;
+    seen.add(id || name.toLowerCase());
+    unique.push({ ...item, name, browseId: id });
+  }
+  empty.hidden = unique.length > 0;
+  if (!unique.length) empty.textContent = "No related artists found.";
+  const fragment = document.createDocumentFragment();
+  for (const artist of unique) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "music-card related-artist-card";
+    button.addEventListener("click", () => openArtistPage(artist.name, null, artist.browseId));
+    const art = document.createElement("div");
+    art.className = "art";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    img.src = artist.thumbnail?.url || artist.thumbnails?.[0]?.url || FALLBACK_ART;
+    img.onerror = () => { img.onerror = null; img.src = FALLBACK_ART; };
+    art.append(img);
+    const info = document.createElement("div");
+    info.className = "track-info";
+    const title = document.createElement("div");
+    title.className = "track-name";
+    title.textContent = artist.name;
+    const meta = document.createElement("div");
+    meta.className = "track-artist";
+    meta.textContent = "Artist";
+    info.append(title, meta);
+    button.append(art, info);
+    fragment.append(button);
+  }
+  grid.append(fragment);
 }
 async function openArtistPage(name, sourceTrack = null, browseId = "") {
   const artistName = String(name || "").trim();
@@ -194,9 +272,9 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (profile.browseId) {
       $("artistYoutubeLink").href = "https://music.youtube.com/channel/" + encodeURIComponent(profile.browseId);
     }
-    const foundSongs = (data.fallback?.songs || []).map(polarbTrack).filter(Boolean);
-    const foundVideos = (data.fallback?.videos || []).map(polarbTrack).filter(Boolean);
-    const foundAlbums = data.fallback?.albums || [];
+    const foundSongs = (Array.isArray(data.fallback?.songs) ? data.fallback.songs : data.items?.songs || []).map(polarbTrack).filter(Boolean);
+    const foundVideos = (Array.isArray(data.fallback?.videos) ? data.fallback.videos : data.items?.videos || []).map(polarbTrack).filter(Boolean);
+    const foundAlbums = data.fallback || {};
     artistTracks = foundSongs;
     const bio = [profile.subscriberCountText, profile.description].filter(Boolean).join(" · ");
     $("artistBio").textContent = bio || `${foundSongs.length} songs · ${foundVideos.length} videos${profile.profileAvailable ? "" : " · Search-based results"}`;
@@ -372,8 +450,8 @@ function renderQueue() {
       startTrack(next);
       renderQueue();
     };
-    row.addEventListener("click", selectQueueTrack);
-    row.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectQueueTrack(); } });
+    row.addEventListener("click", event => { if (event.target.closest("button.artist-link, button.queue-artist-link")) return; selectQueueTrack(); });
+    row.addEventListener("keydown", event => { if ((event.key === "Enter" || event.key === " ") && !event.target.closest("button.artist-link, button.queue-artist-link")) { event.preventDefault(); selectQueueTrack(); } });
     play.addEventListener("click", event => { event.stopPropagation(); selectQueueTrack(); });
     row.append(img, info, state, play);
     list.append(row);
