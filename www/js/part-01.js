@@ -5,7 +5,7 @@
    ========================================= */
 
 const $ = id => document.getElementById(id);
-const WORKER_URL = "https://fuckit-inner-tube.ayolahbisa13.workers.dev";
+const WORKER_URL = "https://polarb.ayolahbisa13.workers.dev";
 const WORKER_SEARCH_PATH = "/";
 const FALLBACK_ART = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237657e8'/%3E%3Cstop offset='1' stop-color='%23fb8b78'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23g)'/%3E%3Cpath d='M165 110v155a45 45 0 1 1-22-39V145l130-28v128a45 45 0 1 1-22-39V90z' fill='white' opacity='.88'/%3E%3C/svg%3E";
 const ICON = {
