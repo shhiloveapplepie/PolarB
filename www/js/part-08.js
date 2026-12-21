@@ -39,15 +39,33 @@ window.onYouTubeIframeAPIReady = function () {
   });
 };
 
-function setPlaybackState(state) {
-  const dock = $("miniPlayer");
-  dock.dataset.state = state;
+function setPlaybackState() {
   const track = playlist[currentIndex];
-  const label = state === "playing" ? "PLAYING" : state === "loading" ? "LOADING" : "STOPPED";
-  $("dockArtist").textContent = track ? `${label} · ${track.artist}` : "Choose a song to start.";
+  $("dockArtist").textContent = track?.artist || "Choose a song to start.";
+  $("miniPlayer").removeAttribute("data-state");
 }
 
 const polarbPaletteCache = new Map();
+let polarbBackdropActive = "A";
+let polarbBackdropRequest = 0;
+function polarbSetPlayerBackdrop(url, track) {
+  if (!url || !isCurrent(track)) return;
+  const request = ++polarbBackdropRequest;
+  const nextKey = polarbBackdropActive === "A" ? "B" : "A";
+  const next = $("playerBackdrop" + nextKey);
+  const preload = new Image();
+  preload.decoding = "async";
+  preload.onload = async () => {
+    try { if (preload.decode) await preload.decode(); } catch {}
+    if (request !== polarbBackdropRequest || !isCurrent(track)) return;
+    next.src = preload.src;
+    next.classList.add("is-active");
+    $("playerBackdrop" + polarbBackdropActive).classList.remove("is-active");
+    polarbBackdropActive = nextKey;
+  };
+  preload.onerror = () => {};
+  preload.src = url;
+}
 function polarbColorFromRgb(r, g, b) {
   const lift = value => Math.max(0, Math.min(255, Math.round(value)));
   return "rgb(" + lift(r) + " " + lift(g) + " " + lift(b) + ")";
@@ -129,6 +147,7 @@ function setTrackInfo(track) {
     $("miniPlayer").style.setProperty("--dock-artwork", value);
     $("expandedPlayer").style.setProperty("--player-artwork", value);
     $("appContent").style.setProperty("--ambient-artwork", value);
+    polarbSetPlayerBackdrop(safe, track);
     void polarbExtractArtworkPalette(safe).then(palette => {
       if (!palette || !isCurrent(track)) return;
       for (const element of [$("miniPlayer"), $("expandedPlayer"), $("appContent")]) {
@@ -139,7 +158,7 @@ function setTrackInfo(track) {
     });
   };
   bindArtwork($("dockCover"), track, true, applyArtworkAmbience);
-  bindArtwork($("bigCover"), track, true, applyArtworkAmbience);
+  bindArtwork($("bigCover"), track, true);
   $("totalTime").textContent = formatTime(track.duration);
   $("currentTime").textContent = "0:00";
   $("dockProgress").style.transform = "scaleX(0)";
@@ -248,12 +267,11 @@ function skipForward() {
 }
 
 function updatePlayButtons() {
-  const state = isPlaying ? "playing" : ($("miniPlayer").dataset.state === "loading" ? "loading" : "stopped");
-  setPlaybackState(state);
-  const html = state === "loading" ? '<span class="play-spinner" aria-hidden="true"></span>' : (isPlaying ? ICON.pause : ICON.play);
+  setPlaybackState();
+  const html = isPlaying ? ICON.pause : ICON.play;
   $("dockPlay").innerHTML = html;
   $("bigPlay").innerHTML = html;
-  const label = state === "loading" ? "Loading" : (isPlaying ? "Pause" : "Play");
+  const label = isPlaying ? "Pause" : "Play";
   $("dockPlay").setAttribute("aria-label", label);
   $("bigPlay").setAttribute("aria-label", label);
 }
