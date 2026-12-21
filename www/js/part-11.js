@@ -356,24 +356,30 @@ function polarbQueueMarkup() {
   $("queueClose").addEventListener("click", closeQueueSheet);
   const grab = $("queueGrabArea");
   grab.addEventListener("pointerdown", event => {
-    polarbQueueDrag = { y: event.clientY };
-    grab.setPointerCapture?.(event.pointerId);
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+    polarbQueueDrag = { y: event.clientY, pointerId: event.pointerId };
+    grab.classList.add("queue-grab-active");
+    try { grab.setPointerCapture(event.pointerId); } catch {}
   });
   grab.addEventListener("pointermove", event => {
-    if (!polarbQueueDrag) return;
-    const distance = Math.max(0, event.clientY - polarbQueueDrag.y);
-    panel.style.setProperty("--queue-drag", distance + "px");
+    if (!polarbQueueDrag || event.pointerId !== polarbQueueDrag.pointerId) return;
+    event.preventDefault();
+    panel.style.setProperty("--queue-drag", Math.max(0, event.clientY - polarbQueueDrag.y) + "px");
   });
   const end = event => {
     if (!polarbQueueDrag) return;
     const distance = Math.max(0, event.clientY - polarbQueueDrag.y);
     polarbQueueDrag = null;
-    if (distance > 85) closeQueueSheet();
+    grab.classList.remove("queue-grab-active");
+    if (distance > 75) closeQueueSheet();
     else panel.style.removeProperty("--queue-drag");
   };
   grab.addEventListener("pointerup", end);
+  grab.addEventListener("lostpointercapture", () => { if (!polarbQueueDrag) grab.classList.remove("queue-grab-active"); });
   grab.addEventListener("pointercancel", () => {
     polarbQueueDrag = null;
+    grab.classList.remove("queue-grab-active");
     panel.style.removeProperty("--queue-drag");
   });
   panel.querySelectorAll("[data-queue-mode]").forEach(button => {
