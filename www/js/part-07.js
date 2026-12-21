@@ -94,11 +94,11 @@ function setSongSort(mode) {
   const score = track => {
     const plays = Number(playCounts[track.id]) || 0;
     const like = likedIds.has(track.id) ? 1 : 0;
-    return plays * 3 + like * 8 + (Number(track._score) || 0) / 100;
+    return (plays + Number(historyIds.has(track.id))) * 3 + like * 8 + (Number(track._score) || 0) / 100;
   };
   if (mode === "popular") songs = base.sort((a,b) => score(b)-score(a));
   else if (mode === "liked") songs = base.sort((a,b) => Number(likedIds.has(b.id))-Number(likedIds.has(a.id)) || score(b)-score(a));
-  else if (mode === "listened") songs = base.sort((a,b) => (Number(playCounts[b.id])||0)-(Number(playCounts[a.id])||0) || score(b)-score(a));
+  else if (mode === "listened") songs = base.sort((a,b) => ((Number(playCounts[b.id])||0)+Number(historyIds.has(b.id)))-((Number(playCounts[a.id])||0)+Number(historyIds.has(a.id))) || score(b)-score(a));
   else if (mode === "artist") songs = base.sort((a,b) => a.artist.localeCompare(b.artist));
   else songs = base;
   document.querySelectorAll("[data-sort]").forEach(button => button.classList.toggle("active", button.dataset.sort === mode));
