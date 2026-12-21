@@ -46,6 +46,7 @@ function makeCard(track, type) {
 
   const playTrack = () => {
     if (type === "playlist") playPlaylistTrack(track);
+    else if (type === "artistSong") playArtistSong(track);
     else if (type === "video") playVideo(track);
     else playSong(track);
   };
