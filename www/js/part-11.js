@@ -7,6 +7,20 @@ let polarbQueueDrag = null;
 let polarbQueueCloseTimer = 0;
 let polarbQueueSeed = [];
 let polarbPreviousTracks = [];
+const polarbArtistCache = new Map();
+const POLARB_ARTIST_CACHE_TTL = 300000;
+const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+function polarbArtistMatches(track, name, browseId) {
+  const artists = Array.isArray(track?.artists) ? track.artists : [];
+  if (browseId) {
+    const identified = artists.filter(item => item?.browseId);
+    if (identified.length) return identified.some(item => item.browseId === browseId);
+  }
+  const target = polarbNormalizeArtist(name);
+  if (!target) return false;
+  if (artists.length) return artists.some(item => polarbNormalizeArtist(item.name) === target);
+  return String(track?.artist || track?.metadata || "").split(/\\s[,·•&]\\s|\\s+and\\s+/i).map(polarbNormalizeArtist).includes(target);
+}
 
 const polarbShuffle = list => {
   const out = list.slice();
@@ -261,10 +275,17 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
   $("artistVideosEmpty").textContent = "Loading artist videos…";
 
   try {
-    const data = await polarbWorker("/artist", { name: artistName, browseId });
+    const cacheKey = browseId || polarbNormalizeArtist(artistName);
+    const cached = polarbArtistCache.get(cacheKey);
+    const data = cached && cached.expires > Date.now() ? cached.data : await polarbWorker("/artist", { name: artistName, browseId }, 12000);
+    if (!cached || cached.expires <= Date.now()) polarbArtistCache.set(cacheKey, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
     if (request !== artistSequence) return;
     const profile = data.artist || {};
     const avatar = (profile.thumbnails || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url;
+    const banner = profile.banner?.url || profile.header?.url || profile.background?.url || "";
+    const hero = document.querySelector(".artist-hero");
+    if (hero && banner) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(banner) + ")");
+    else if (hero) hero.style.removeProperty("--artist-banner");
     if (avatar) {
       $("artistAvatar").src = avatar;
       $("artistAvatar").classList.add("artwork-ready");
@@ -272,11 +293,26 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (profile.browseId) {
       $("artistYoutubeLink").href = "https://music.youtube.com/channel/" + encodeURIComponent(profile.browseId);
     }
-    const foundSongs = (Array.isArray(data.fallback?.songs) ? data.fallback.songs : data.items?.songs || []).map(polarbTrack).filter(Boolean);
-    const foundVideos = (Array.isArray(data.fallback?.videos) ? data.fallback.videos : data.items?.videos || []).map(polarbTrack).filter(Boolean);
+    const rawSongs = (Array.isArray(data.fallback?.songs) ? data.fallback.songs : data.items?.songs || []).map(polarbTrack).filter(Boolean);
+    const foundSongs = rawSongs.filter(track => polarbArtistMatches(track, artistName, profile.browseId || browseId));
+    const foundVideos = (Array.isArray(data.fallback?.videos) ? data.fallback.videos : data.items?.videos || []).map(polarbTrack).filter(track => polarbArtistMatches(track, artistName, profile.browseId || browseId));
     const foundAlbums = data.fallback || {};
     artistTracks = foundSongs;
-    const bio = [profile.subscriberCountText, profile.description].filter(Boolean).join(" · ");
+    const bio = String(profile.description || "").trim();
+    $("artistBio").textContent = bio || "No artist biography is available yet.";
+    $("artistBio").classList.remove("artist-bio-expanded");
+    const bioToggle = $("artistBioToggle");
+    if (bioToggle) {
+      bioToggle.hidden = bio.length <= 220;
+      bioToggle.textContent = "See more";
+      bioToggle.onclick = () => {
+        const expanded = $("artistBio").classList.toggle("artist-bio-expanded");
+        bioToggle.textContent = expanded ? "See less" : "See more";
+      };
+    }
+    const stats = $("artistStats");
+    if (stats) stats.textContent = profile.subscriberCountText || (profile.profileAvailable ? "Artist profile" : "Artist discovery");
+    if (!foundSongs.length) $("artistSongsEmpty").textContent = rawSongs.length ? "No verified tracks for this artist were returned." : "No artist songs found.";
     $("artistBio").textContent = bio || `${foundSongs.length} songs · ${foundVideos.length} videos${profile.profileAvailable ? "" : " · Search-based results"}`;
     fillGrid("artistSongsGrid", "artistSongsEmpty", foundSongs, "artistSong");
     fillGrid("artistVideosGrid", "artistVideosEmpty", foundVideos, "video");
