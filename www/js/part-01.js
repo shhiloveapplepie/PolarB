@@ -21,6 +21,7 @@ let playCounts = (() => { try { const value = JSON.parse(localStorage.getItem("p
 let searchBaseSongs = [];
 let songSortMode = "relevance";
 let artistSequence = 0;
+let artistReturnPage = "homePage";
 let artistTracks = [];
 let playlists = [];
 let playlist = [];
