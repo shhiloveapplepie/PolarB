@@ -86,11 +86,46 @@ function openPlayer() {
 }
 
 function closePlayer() {
-  $("expandedPlayer").classList.remove("show");
+  const panel = $("expandedPlayer");
+  panel.classList.remove("show", "player-dragging");
+  panel.style.removeProperty("--player-drag");
   document.body.classList.remove("player-open");
   $("queuePanel").hidden = true;
   $("queueToggle").setAttribute("aria-expanded", "false");
 }
+
+// Full player follows the finger while swiping down, then dismisses on release.
+(() => {
+  const panel = $("expandedPlayer");
+  const grab = panel?.querySelector(".expanded-header");
+  if (!panel || !grab) return;
+  let drag = null;
+  grab.style.touchAction = "none";
+  grab.addEventListener("pointerdown", event => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.target.closest("button")) return;
+    if (!panel.classList.contains("show")) return;
+    drag = { id: event.pointerId, y: event.clientY, lastY: event.clientY };
+    panel.classList.add("player-dragging");
+    try { grab.setPointerCapture(event.pointerId); } catch {}
+  });
+  grab.addEventListener("pointermove", event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const distance = Math.max(0, event.clientY - drag.y);
+    drag.lastY = event.clientY;
+    panel.style.setProperty("--player-drag", distance + "px");
+  });
+  const finish = event => {
+    if (!drag || (event.pointerId !== undefined && event.pointerId !== drag.id)) return;
+    const distance = Math.max(0, (event.clientY ?? drag.lastY) - drag.y);
+    drag = null;
+    panel.classList.remove("player-dragging");
+    if (distance > 115) closePlayer();
+    else panel.style.removeProperty("--player-drag");
+  };
+  grab.addEventListener("pointerup", finish);
+  grab.addEventListener("pointercancel", finish);
+})();
 
 function historyPush(view) {
   try { window.history.pushState({ polarbView: view, pageId: activePageId }, ""); } catch {}
