@@ -23,7 +23,6 @@ window.onYouTubeIframeAPIReady = function () {
         if (event.data === YT.PlayerState.ENDED) {
           isPlaying = false; updatePlayButtons(); nextSong();
         }
-        if (event.data === YT.PlayerState.BUFFERING) setPlaybackState("loading");
       },
       onError: event => {
         const errors = {
@@ -181,7 +180,6 @@ function startTrack(track) {
   isSeeking = false;
   addHistory(track);
   isPlaying = false;
-  setPlaybackState("loading");
   updatePlayButtons();
   if (!playerReady) {
     toast("YouTube player is still loading.");
