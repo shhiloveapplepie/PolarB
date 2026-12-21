@@ -1723,3 +1723,15 @@ body::before { animation:none !important; }
 .artist-avatar{image-rendering:auto;}
 .queue-grab-area{touch-action:none;}
 @media(prefers-reduced-motion:reduce){.expanded{transition:none!important;}}
+
+
+/* Final stacking and gesture corrections. */
+.artist-hero{isolation:isolate;}
+.artist-hero::before{z-index:0;}
+.artist-hero::after{z-index:0;}
+.artist-hero > *{position:relative;z-index:1;}
+.expanded.show{transform:translate3d(0,var(--player-drag,0px),0)!important;}
+.expanded.player-dragging,.expanded.player-dragging.show{transition:none!important;}
+.expanded::before{z-index:0;}
+.expanded::after{z-index:0;}
+.expanded .expanded-header,.expanded .expanded-content{z-index:1;}
