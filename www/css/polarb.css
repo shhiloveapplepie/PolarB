@@ -1746,3 +1746,16 @@ html[data-theme="light"] #expandedPlayer .player-backdrop-shade{background:linea
 #expandedPlayer::before,#expandedPlayer::after{content:none!important;display:none!important;}
 #expandedPlayer .player-artwork-backdrop img{backface-visibility:hidden;}
 @media(prefers-reduced-motion:reduce){#expandedPlayer .player-artwork-backdrop img{transition:none;}}
+
+/* PolarB interaction system: consistent, lightweight feedback for every control. */
+:where(button, a, [role="button"], input, select, textarea, .music-card, .queue-item, .player-tool, .theme-option) {
+  -webkit-tap-highlight-color:transparent;
+  transition-property:color,background-color,border-color,box-shadow,opacity,transform,filter;
+  transition-duration:180ms;
+  transition-timing-function:cubic-bezier(.22,.75,.18,1);
+}
+:where(button, a, [role="button"], .music-card, .queue-item):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+:where(button, .music-card, .queue-item):active { transition-duration:90ms; }
+.queue-panel.queue-sheet.queue-dragging,.queue-panel.queue-sheet.queue-dragging.queue-sheet-open { transition:none !important; will-change:transform; }
+.queue-grab-area { touch-action:none !important; }
+.queue-panel.queue-sheet.queue-dragging { user-select:none; -webkit-user-select:none; }
