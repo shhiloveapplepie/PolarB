@@ -201,8 +201,8 @@ function addHistory(track) {
   playCounts[track.id] = (Number(playCounts[track.id]) || 0) + 1;
   saveStore("polarb_history", history);
   saveStore("polarb_play_counts", playCounts);
-  // Update only history-dependent grids instead of rebuilding every screen on each track.
-  fillGrid("historyGrid", "historyEmpty", history, "song");
+  // Persist immediately; render only the visible history-dependent screen.
+  if (activePageId === "libraryPage") fillGrid("historyGrid", "historyEmpty", history, "song");
   if (activePageId === "homePage") {
     const recent = history.slice(0, 5);
     $("continueSection").hidden = !recent.length;
@@ -523,4 +523,19 @@ window.PolarBHandleBack = handleAppBack;
 
 document.addEventListener("DOMContentLoaded", () => {
   if (!$("queuePanel").classList.contains("queue-sheet")) polarbQueueMarkup();
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      requestAnimationFrame(() => {
+        if (button.dataset.page === "libraryPage") fillGrid("historyGrid", "historyEmpty", history, "song");
+        if (button.dataset.page === "homePage") {
+          const recent = history.slice(0, 5);
+          $("continueSection").hidden = !recent.length;
+          $("continueGrid").replaceChildren(...recent.map(item => makeCard(item, "song")));
+          const picks = [...history, ...liked].filter((item, index, array) => array.findIndex(other => other.id === item.id) === index).slice(0, 10);
+          $("quickGrid").replaceChildren(...picks.map(item => makeCard(item, "song")));
+          $("quickEmpty").hidden = picks.length > 0;
+        }
+      });
+    });
+  });
 });
