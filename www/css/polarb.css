@@ -603,7 +603,6 @@ html[data-theme="light"] .mini-player::after {
   text-transform:uppercase;
 }
 .mini-player[data-state="playing"] .mini-artist { color:var(--accent); }
-.mini-player[data-state="loading"] .mini-artist { color:var(--warm); }
 .mini-player[data-state="stopped"] .mini-artist { color:var(--muted); }
 .mini-actions { gap:3px; }
 .mini-action {
@@ -1072,7 +1071,6 @@ html[data-theme="light"] .queue-panel { background:rgba(255,255,255,.84); }
 .like-btn { transition:transform 220ms var(--motion-smooth),color 180ms ease,background 180ms ease; }
 .like-btn:active { transform:scale(.88) rotate(-8deg); }
 .mini-player { transition:transform 220ms var(--motion-smooth),border-color 220ms ease,box-shadow 220ms ease; }
-.mini-player[data-state="loading"] .mini-play { box-shadow:0 0 0 5px rgba(168,217,220,.09),0 5px 17px rgba(120,185,192,.18); }
 .mini-player[data-state="playing"] .mini-play { box-shadow:0 0 0 4px rgba(168,217,220,.08),0 5px 17px rgba(120,185,192,.2); }
 @media (max-width:760px) {
   #songsGrid .music-card, #videosGrid .music-card { grid-template-columns:56px minmax(0,1fr) 34px auto; gap:8px; }
