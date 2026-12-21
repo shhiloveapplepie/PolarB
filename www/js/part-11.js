@@ -147,11 +147,11 @@ function makeCard(track, type) {
   return card;
 }
 
-function fillArtistAlbums(albums) {
-  const grid=$("artistAlbumsGrid");grid.replaceChildren();
-  $("artistAlbumsEmpty").hidden=albums.length>0;
-  if(!albums.length){$("artistAlbumsEmpty").textContent="No albums or singles found.";return;}
-  albums.forEach(album=>{
+function fillArtistReleases(albums) {
+  const render=(gridId,emptyId,items,label)=>{
+    const grid=$(gridId);grid.replaceChildren();$(emptyId).hidden=items.length>0;
+    if(!items.length)$(emptyId).textContent="No "+label+" found.";
+    items.forEach(album=>{
     const card=document.createElement("a");card.className="music-card artist-album-card";card.href=album.url||"#";card.target="_blank";card.rel="noopener";
     const art=document.createElement("div");art.className="art";const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.alt="";img.src=album.thumbnail?.url||FALLBACK_ART;img.onerror=()=>{img.src=FALLBACK_ART};art.append(img);
     const info=document.createElement("div");info.className="track-info";const title=document.createElement("div");title.className="track-name";title.textContent=album.title||"Untitled release";const meta=document.createElement("div");meta.className="track-artist";meta.textContent=album.subtitleText||album.artistText||"Album / Single";info.append(title,meta);card.append(art,info);grid.append(card);
@@ -174,9 +174,9 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
   $("artistAvatar").classList.add("artwork-ready");
   $("artistSongsGrid").replaceChildren();
   $("artistVideosGrid").replaceChildren();
-  $("artistAlbumsGrid").replaceChildren();
-  $("artistAlbumsEmpty").hidden = false;
-  $("artistAlbumsEmpty").textContent = "Loading albums & singles…";
+  $("artistAlbumsGrid").replaceChildren();$("artistSinglesGrid").replaceChildren();$("relatedArtistsGrid").replaceChildren();
+  $("artistAlbumsEmpty").hidden = false;$("artistSinglesEmpty").hidden = false;$("relatedArtistsEmpty").hidden = false;
+  $("artistAlbumsEmpty").textContent = "Loading albums…";$("artistSinglesEmpty").textContent = "Loading singles…";$("relatedArtistsEmpty").textContent = "Discovering related artists…";
   $("artistSongsEmpty").hidden = false;
   $("artistVideosEmpty").hidden = false;
   $("artistSongsEmpty").textContent = "Loading artist songs…";
@@ -202,13 +202,14 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     $("artistBio").textContent = bio || `${foundSongs.length} songs · ${foundVideos.length} videos${profile.profileAvailable ? "" : " · Search-based results"}`;
     fillGrid("artistSongsGrid", "artistSongsEmpty", foundSongs, "artistSong");
     fillGrid("artistVideosGrid", "artistVideosEmpty", foundVideos, "video");
-    fillArtistAlbums(foundAlbums);
+    fillArtistReleases(foundAlbums);
+    fillRelatedArtists(data.fallback?.relatedArtists||[]);
   } catch (error) {
     if (request !== artistSequence) return;
     $("artistBio").textContent = "Could not load this artist. " + error.message;
     $("artistSongsEmpty").textContent = "Artist songs unavailable.";
     $("artistVideosEmpty").textContent = "Artist videos unavailable.";
-    $("artistAlbumsEmpty").textContent = "Artist albums unavailable.";
+    $("artistAlbumsEmpty").textContent = "Artist albums unavailable.";$("artistSinglesEmpty").textContent = "Artist singles unavailable.";$("relatedArtistsEmpty").textContent = "Related artists unavailable.";
   }
 }
 
