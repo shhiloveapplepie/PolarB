@@ -112,7 +112,12 @@ function setTrackInfo(track) {
   };
   $("bigTitle").textContent = track.title;
   $("bigArtist").textContent = primaryArtist.name || track.artist;
-  $("bigArtist").onclick = () => openArtistPage(primaryArtist.name || track.artist, track, primaryArtist.browseId || "");
+  $("bigArtist").onclick = event => {
+    event.preventDefault();
+    event.stopPropagation();
+    openArtistPage(primaryArtist.name || track.artist, track, primaryArtist.browseId || "");
+  };
+  $("bigArtist").style.cursor = "pointer";
   $("bigArtist").setAttribute("aria-label", `Open artist ${primaryArtist.name || track.artist}`);
   $("bigCover").alt = "";
   $("dockCover").alt = "";
@@ -134,7 +139,7 @@ function setTrackInfo(track) {
     });
   };
   bindArtwork($("dockCover"), track, true, applyArtworkAmbience);
-  bindArtwork($("bigCover"), track, true);
+  bindArtwork($("bigCover"), track, true, applyArtworkAmbience);
   $("totalTime").textContent = formatTime(track.duration);
   $("currentTime").textContent = "0:00";
   $("dockProgress").style.transform = "scaleX(0)";
