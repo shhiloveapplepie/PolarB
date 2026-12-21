@@ -1319,7 +1319,7 @@ body.intro-ready #quickSection { animation:quick-picks-arrive .78s var(--motion-
 .expanded::before {
   content:"";
   position:fixed;
-  z-index:-1;
+  z-index:0;
   inset:-24%;
   pointer-events:none;
   background-image:var(--player-artwork,none);
@@ -1333,7 +1333,7 @@ body.intro-ready #quickSection { animation:quick-picks-arrive .78s var(--motion-
 .expanded::after {
   content:"";
   position:fixed;
-  z-index:-1;
+  z-index:0;
   inset:0;
   pointer-events:none;
   background:linear-gradient(180deg,rgba(8,13,17,.66),rgba(8,13,17,.82));
@@ -1519,3 +1519,6 @@ body.intro-ready #settingsButton,
 body.intro-ready .hero-copy > *,
 body.intro-ready .bottom-nav,
 body.intro-ready #quickSection { visibility:visible; }
+
+.expanded-header,.expanded-content { position:relative; z-index:1; }
+.artist-avatar.artwork-ready { opacity:1; }
