@@ -1592,7 +1592,9 @@ body::before { animation:none !important; }
   background-image:var(--artist-banner,none);
   background-size:cover;
   background-position:center 38%;
-  opacity:.5;
+  opacity:1;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 100%);
   pointer-events:none;
 }
 .artist-hero::after {
