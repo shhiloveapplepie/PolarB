@@ -125,9 +125,20 @@ function polarbArtistLinks(container, track, className = "artist-link") {
   });
 }
 
+function polarbSyncPlayingCards(track = playlist[currentIndex]) {
+  const currentId = track?.id || "";
+  document.querySelectorAll(".music-card[data-track-id]").forEach(card => {
+    const playing = !!currentId && card.dataset.trackId === currentId;
+    card.classList.toggle("playing", playing);
+    if (playing) card.setAttribute("aria-current", "true");
+    else card.removeAttribute("aria-current");
+  });
+}
+
 function makeCard(track, type) {
   const card = document.createElement("article");
   card.className = "music-card" + (isCurrent(track) ? " playing" : "");
+  card.dataset.trackId = track.id;
   card.tabIndex = 0;
   card.setAttribute("role", "button");
   card.setAttribute("aria-label", "Play " + track.title + " by " + track.artist);
@@ -390,6 +401,7 @@ function startTrack(track) {
   addHistory(track);
   isPlaying = false;
   updatePlayButtons();
+  polarbSyncPlayingCards(track);
   const artistButton = $("bigArtist");
   const primaryArtist = track.artists?.[0] || { name: track.artist, browseId: "" };
   artistButton.textContent = primaryArtist.name || track.artist;
@@ -426,31 +438,46 @@ function polarbQueueMarkup() {
   panel.innerHTML = '<div class="queue-grab-area" id="queueGrabArea" aria-label="Drag down to close"><div class="queue-grab"></div></div><div class="queue-sheet-head"><div><div class="queue-eyebrow">YOUR LISTENING SESSION</div><h2>Queue</h2><p id="queueSummary">Up next</p></div><button type="button" class="queue-close" id="queueClose" aria-label="Close queue">×</button></div><div class="queue-modes"><button type="button" data-queue-mode="normal">Normal</button><button type="button" data-queue-mode="shuffle">Shuffle</button><button type="button" data-queue-mode="shuffle-song">Shuffle-song</button></div><div class="queue-section-label">PLAYING NEXT</div><div id="queueList"></div>';
   $("queueClose").addEventListener("click", closeQueueSheet);
   const grab = $("queueGrabArea");
-  grab.addEventListener("pointerdown", event => {
+  const dragSurface = grab;
+  const resetDrag = () => {
+    polarbQueueDrag = null;
+    grab.classList.remove("queue-grab-active");
+    panel.classList.remove("queue-dragging");
+  };
+  dragSurface.addEventListener("pointerdown", event => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (panel.hidden || !panel.classList.contains("queue-sheet-open")) return;
     event.preventDefault();
-    polarbQueueDrag = { y: event.clientY, pointerId: event.pointerId };
+    polarbQueueDrag = { y: event.clientY, lastY: event.clientY, pointerId: event.pointerId };
     grab.classList.add("queue-grab-active");
-    try { grab.setPointerCapture(event.pointerId); } catch {}
+    panel.classList.add("queue-dragging");
+    try { dragSurface.setPointerCapture(event.pointerId); } catch {}
   });
-  grab.addEventListener("pointermove", event => {
+  dragSurface.addEventListener("pointermove", event => {
     if (!polarbQueueDrag || event.pointerId !== polarbQueueDrag.pointerId) return;
     event.preventDefault();
-    panel.style.setProperty("--queue-drag", Math.max(0, event.clientY - polarbQueueDrag.y) + "px");
+    const distance = Math.max(0, event.clientY - polarbQueueDrag.y);
+    polarbQueueDrag.lastY = event.clientY;
+    panel.style.setProperty("--queue-drag", distance + "px");
   });
   const end = event => {
-    if (!polarbQueueDrag) return;
-    const distance = Math.max(0, event.clientY - polarbQueueDrag.y);
-    polarbQueueDrag = null;
-    grab.classList.remove("queue-grab-active");
-    if (distance > 75) closeQueueSheet();
+    if (!polarbQueueDrag || (event.pointerId !== undefined && event.pointerId !== polarbQueueDrag.pointerId)) return;
+    const distance = Math.max(0, (event.clientY ?? polarbQueueDrag.lastY) - polarbQueueDrag.y);
+    resetDrag();
+    if (distance > 90) closeQueueSheet();
     else panel.style.removeProperty("--queue-drag");
   };
-  grab.addEventListener("pointerup", end);
-  grab.addEventListener("lostpointercapture", () => { if (!polarbQueueDrag) grab.classList.remove("queue-grab-active"); });
-  grab.addEventListener("pointercancel", () => {
-    polarbQueueDrag = null;
-    grab.classList.remove("queue-grab-active");
+  dragSurface.addEventListener("pointerup", end);
+  dragSurface.addEventListener("lostpointercapture", () => {
+    if (polarbQueueDrag) {
+      const distance = Math.max(0, polarbQueueDrag.lastY - polarbQueueDrag.y);
+      resetDrag();
+      if (distance > 90) closeQueueSheet();
+      else panel.style.removeProperty("--queue-drag");
+    }
+  });
+  dragSurface.addEventListener("pointercancel", () => {
+    resetDrag();
     panel.style.removeProperty("--queue-drag");
   });
   panel.querySelectorAll("[data-queue-mode]").forEach(button => {
@@ -462,7 +489,7 @@ function closeQueueSheet() {
   const panel = $("queuePanel");
   if (panel.hidden) return;
   clearTimeout(polarbQueueCloseTimer);
-  panel.classList.remove("queue-sheet-open");
+  panel.classList.remove("queue-sheet-open", "queue-dragging");
   $("queueToggle").setAttribute("aria-expanded", "false");
   panel.style.removeProperty("--queue-drag");
   polarbQueueCloseTimer = setTimeout(() => {
