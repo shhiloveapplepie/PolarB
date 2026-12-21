@@ -9,14 +9,18 @@ let polarbQueueSeed = [];
 let polarbPreviousTracks = [];
 const polarbArtistCache = new Map();
 const POLARB_ARTIST_CACHE_TTL = 300000;
-function polarbImageUrl(value) {
-  if (typeof value === "string") return safeImage(value);
+function polarbImageUrl(value, targetSize = 640) {
+  if (typeof value === "string") return polarbUpgradeImage(safeImage(value), targetSize);
   if (!value || typeof value !== "object") return "";
   const direct = value.url || value.src || value.thumbnail?.url || value.thumbnail?.thumbnails?.at?.(-1)?.url;
-  if (direct) return safeImage(direct);
+  if (direct) return polarbUpgradeImage(safeImage(direct), targetSize);
   const list = Array.isArray(value) ? value : (value.thumbnails || value.avatar?.thumbnails || value.thumbnail?.thumbnails || []);
-  const best = Array.isArray(list) ? list.filter(item => item?.url).sort((a,b)=>(b.width||0)-(a.width||0))[0] : null;
-  return best?.url ? safeImage(best.url) : "";
+  const best = Array.isArray(list) ? list.filter(item => item?.url).sort((a,b)=>((b.width||0)*(b.height||0))-((a.width||0)*(a.height||0)))[0] : null;
+  return best?.url ? polarbUpgradeImage(safeImage(best.url), targetSize) : "";
+}
+function polarbUpgradeImage(url, size = 640) {
+  if (!url || !/^https?:/i.test(url)) return url;
+  return url.replace(/=w\\d+-h\\d+[^?#]*/i, "=s" + size + "-c-k-c0x00ffffff-no-rj");
 }
 const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 function polarbArtistMatches(track, name, browseId) {
@@ -303,10 +307,14 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (request !== artistSequence) return;
     const profile = data.artist || {};
     const avatar = polarbImageUrl(profile.avatar) || polarbImageUrl(profile.thumbnail) || polarbImageUrl(profile.thumbnails);
-    const banner = profile.banner?.url || profile.header?.url || profile.background?.url || "";
+    const banner = polarbImageUrl(profile.banner || profile.header || profile.background, 1920);
     const hero = document.querySelector(".artist-hero");
-    if (hero && banner) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(banner) + ")");
-    else if (hero) hero.style.removeProperty("--artist-banner");
+    if (hero && banner) {
+      const bannerImage = new Image();
+      bannerImage.onload = () => { if (request === artistSequence) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(banner) + ")"); };
+      bannerImage.onerror = () => hero.style.removeProperty("--artist-banner");
+      bannerImage.src = banner;
+    } else if (hero) hero.style.removeProperty("--artist-banner");
     if (avatar) {
       const avatarImage = $("artistAvatar");
       avatarImage.onload = () => avatarImage.classList.add("artwork-ready");
