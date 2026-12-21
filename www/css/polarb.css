@@ -1690,3 +1690,21 @@ body::before { animation:none !important; }
   .expanded::before { filter:blur(20px); opacity:.4; }
   .mini-player::before { opacity:.58; }
 }
+
+
+/* Startup gate and player visibility recovery. */
+.app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:var(--bg,#0b1116);color:var(--ink,#f2f7f8);opacity:1;visibility:visible;transition:opacity 220ms ease,visibility 220ms ease;}
+.app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.splash-mark{font:800 38px/1 "Outfit",system-ui,sans-serif;letter-spacing:-2px;}
+.splash-mark span{color:var(--accent,#a8d9dc);}
+.splash-track{width:112px;height:3px;overflow:hidden;border-radius:9px;background:var(--surface-3,#233640);}
+.splash-track span{display:block;width:38%;height:100%;border-radius:inherit;background:var(--accent,#a8d9dc);animation:polarb-splash-load 1.05s ease-in-out infinite alternate;}
+.app-splash p{margin:0;color:var(--muted,#a0b0b8);font-size:11px;letter-spacing:.03em;}
+@keyframes polarb-splash-load{from{transform:translateX(-5%)}to{transform:translateX(175%)}}
+/* Keep the mini-player artwork palette out of the text area. */
+.mini-player::before{content:none!important;display:none!important;}
+/* Explicitly restore the full player as a top-level interactive surface. */
+.expanded{display:flex;z-index:120;}
+.expanded.show{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;}
+.expanded .expanded-content,.expanded .expanded-header{position:relative;z-index:1;}
+@media(prefers-reduced-motion:reduce){.splash-track span{animation:none;width:100%;opacity:.7}.app-splash{transition:none}}
