@@ -1555,3 +1555,88 @@ body.intro-ready #quickSection { visibility:visible; }
 .queue-sheet .queue-artist-link { padding:0; color:var(--muted); background:transparent; font:inherit; }
 .queue-sheet .queue-artist-link:active { color:var(--accent); }
 .big-artist.artist-link { cursor:pointer; }
+
+
+/* PolarB performance pass: retain motion, reduce expensive full-screen repaint. */
+body::before { animation:none !important; }
+.app-content::before {
+  opacity:.2;
+  animation:polar-aurora 38s var(--motion-smooth) infinite alternate;
+  will-change:transform;
+}
+.app-content::after {
+  opacity:.1;
+  filter:blur(20px);
+  animation:album-aurora-drift 42s ease-in-out infinite alternate;
+  will-change:transform;
+}
+.mini-player::before { filter:blur(12px) saturate(1.12); opacity:.22; }
+.expanded::before { filter:blur(24px) saturate(1.12); opacity:.14; animation-duration:44s; }
+.queue-grab-area { touch-action:none !important; user-select:none; -webkit-user-select:none; }
+.queue-grab-area.queue-grab-active { cursor:grabbing; }
+.queue-panel.queue-sheet.queue-grab-active,
+.queue-panel.queue-sheet:has(.queue-grab-active) { transition:none !important; }
+.queue-sheet #queueList .queue-item { animation:none !important; opacity:1; transform:none; }
+.queue-sheet .queue-item { content-visibility:auto; contain-intrinsic-size:66px; }
+.artist-hero {
+  isolation:isolate;
+  background:
+    linear-gradient(180deg,rgba(9,15,19,.12) 0%,rgba(9,15,19,.5) 100%),
+    linear-gradient(115deg,var(--surface),var(--surface-2));
+}
+.artist-hero::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background-image:var(--artist-banner,none);
+  background-size:cover;
+  background-position:center 38%;
+  opacity:.5;
+  pointer-events:none;
+}
+.artist-hero::after {
+  z-index:-1;
+  background:linear-gradient(180deg,rgba(8,14,18,0) 0%,rgba(8,14,18,.48) 100%);
+}
+.artist-bio-block {
+  margin-top:14px;
+  padding:15px 17px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+}
+.artist-bio-block p {
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.75;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:4;
+  overflow:hidden;
+}
+.artist-bio-block p.artist-bio-expanded { display:block; overflow:visible; }
+.artist-bio-toggle {
+  margin-top:8px;
+  padding:4px 0;
+  color:var(--accent);
+  background:transparent;
+  font-size:11px;
+  font-weight:800;
+}
+.artist-stats {
+  margin-top:7px;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:650;
+}
+@media (max-width:760px) {
+  .app-content::before { opacity:.15; }
+  .app-content::after { opacity:.06; filter:blur(12px); }
+  .mini-player::before { filter:blur(8px); opacity:.18; }
+  .expanded::before { filter:blur(16px); opacity:.1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-content::before,.app-content::after { animation:none !important; }
+}
