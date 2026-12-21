@@ -105,6 +105,15 @@ function playSong(track) {
   renderAll();
 }
 
+function playArtistSong(track) {
+  const list = artistTracks.length ? artistTracks : [track];
+  playlist = list.slice();
+  currentIndex = playlist.findIndex(item => item.id === track.id);
+  if (currentIndex < 0) { playlist = [track]; currentIndex = 0; }
+  startTrack(playlist[currentIndex]);
+  renderQueueIfOpen();
+}
+
 function playVideo(track) {
   playlist = [track]; currentIndex = 0;
   startTrack(track);
