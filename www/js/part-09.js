@@ -72,10 +72,17 @@ $("seekBar").addEventListener("change", () => {
    ========================================= */
 
 function openPlayer() {
-  if (currentIndex < 0 || !playlist[currentIndex]) return;
-  if (!$("expandedPlayer").classList.contains("show")) historyPush("player");
-  $("expandedPlayer").classList.add("show");
+  const panel = $("expandedPlayer");
+  if (!playlist[currentIndex] && playlist.length) currentIndex = 0;
+  if (!playlist[currentIndex]) {
+    toast("Choose a song first to open the player.");
+    return;
+  }
+  if (!panel.classList.contains("show")) historyPush("player");
+  panel.hidden = false;
+  panel.classList.add("show");
   document.body.classList.add("player-open");
+  requestAnimationFrame(() => panel.scrollTo({ top: 0, behavior: "instant" }));
 }
 
 function closePlayer() {
