@@ -1759,3 +1759,40 @@ html[data-theme="light"] #expandedPlayer .player-backdrop-shade{background:linea
 .queue-panel.queue-sheet.queue-dragging,.queue-panel.queue-sheet.queue-dragging.queue-sheet-open { transition:none !important; will-change:transform; }
 .queue-grab-area { touch-action:none !important; }
 .queue-panel.queue-sheet.queue-dragging { user-select:none; -webkit-user-select:none; }
+
+
+/* Queue close is button-driven only; no grab surface or drag gesture. */
+.queue-panel.queue-sheet { touch-action:pan-y; transition:transform 340ms cubic-bezier(.2,.8,.2,1),opacity 240ms ease; }
+.queue-panel.queue-sheet.queue-sheet-closing { opacity:0; pointer-events:none; }
+.queue-sheet-head { min-height:94px; }
+.queue-close { display:grid; place-items:center; transform:rotate(0) scale(1); transition:transform 220ms cubic-bezier(.2,.8,.2,1),background-color 180ms ease,color 180ms ease,opacity 180ms ease; }
+.queue-close:active { transform:rotate(90deg) scale(.88); background:var(--wash); color:var(--accent); }
+
+/* Larger artist hero gives the channel banner room to read as a real backdrop. */
+.artist-hero { min-height:clamp(270px,38vw,390px); align-items:flex-end; gap:clamp(20px,4vw,38px); padding:clamp(26px,5vw,48px); background-color:var(--surface-2); }
+.artist-hero::before { background-size:cover; background-position:center 34%; -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.82) 68%,rgba(0,0,0,.58) 100%); mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.82) 68%,rgba(0,0,0,.58) 100%); }
+.artist-avatar-wrap { width:clamp(112px,17vw,176px); }
+.artist-heading { max-width:min(100%,680px); }
+.artist-heading .search-heading { font-size:clamp(34px,5.2vw,58px); line-height:1.02; text-shadow:0 2px 18px rgba(0,0,0,.32); }
+.artist-stats { margin-top:11px; font-size:clamp(12px,1.5vw,15px); font-weight:700; color:rgba(255,255,255,.88); text-shadow:0 1px 10px rgba(0,0,0,.45); }
+.artist-kicker,.artist-youtube { text-shadow:0 1px 8px rgba(0,0,0,.38); }
+.artist-avatar { opacity:0; transition:opacity 180ms ease; }
+.artist-avatar.artwork-ready { opacity:1; }
+@media(max-width:760px) {
+  .artist-hero { min-height:300px; align-items:flex-end; padding:24px 20px 28px; gap:15px; }
+  .artist-avatar-wrap { width:clamp(92px,25vw,132px); }
+  .artist-heading .search-heading { font-size:clamp(30px,8vw,42px); }
+  .artist-stats { font-size:12px; }
+}
+
+/* Universal, restrained interaction feedback for controls and clickable content. */
+:where(button,a,[role="button"],input,select,textarea,.music-card,.queue-item,.player-tool) {
+  -webkit-tap-highlight-color:transparent;
+  transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,opacity 180ms ease,transform 180ms cubic-bezier(.22,.75,.18,1),filter 180ms ease;
+}
+:where(button,a,[role="button"],.music-card,.queue-item):active { transform:scale(.975); }
+:where(button,a,[role="button"]):focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) {
+  :where(button,a,[role="button"],input,select,textarea,.music-card,.queue-item,.player-tool) { transition:none!important; }
+  :where(button,a,[role="button"],.music-card,.queue-item):active { transform:none; }
+}
