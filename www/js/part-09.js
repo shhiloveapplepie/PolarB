@@ -123,6 +123,10 @@ function handleAppBack() {
     closeSettings();
     return true;
   }
+  if (activePageId === "artistPage") {
+    navigate(artistReturnPage || "homePage", true);
+    return true;
+  }
   if (activePageId !== "homePage") {
     navigate("homePage", true);
     return true;
