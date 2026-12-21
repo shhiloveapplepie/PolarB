@@ -1501,3 +1501,21 @@ html[data-theme="light"] .expanded::after {
   .app-content::after,.expanded::before,.mini-player::before { animation:none !important; }
   .filter-menu { animation:none !important; }
 }
+
+/* Hide intro targets before the browser's first paint to prevent a one-frame flash. */
+html.polarb-intro-pending body .topbar .brand,
+html.polarb-intro-pending body .topbar .searchbox,
+html.polarb-intro-pending body #settingsButton,
+html.polarb-intro-pending body .hero-copy > *,
+html.polarb-intro-pending body .bottom-nav,
+html.polarb-intro-pending body #quickSection {
+  opacity:0 !important;
+  visibility:hidden !important;
+  transform:translate3d(0,10px,0);
+}
+body.intro-ready .topbar .brand,
+body.intro-ready .topbar .searchbox,
+body.intro-ready #settingsButton,
+body.intro-ready .hero-copy > *,
+body.intro-ready .bottom-nav,
+body.intro-ready #quickSection { visibility:visible; }
