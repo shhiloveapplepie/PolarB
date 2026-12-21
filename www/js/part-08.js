@@ -50,15 +50,21 @@ function setPlaybackState(state) {
 function setTrackInfo(track) {
   $("dockTitle").textContent = track.title;
   $("dockArtist").textContent = track.artist;
-  const artwork = safeImage(track.thumb || track.fallbackThumb || FALLBACK_ART);
-  $("miniPlayer").style.setProperty("--dock-artwork", `url("${artwork}")`);
-  $("expandedPlayer").style.setProperty("--player-artwork", `url("${artwork}")`);
-  $("appContent").style.setProperty("--ambient-artwork", `url("${artwork}")`);
   $("bigTitle").textContent = track.title;
   $("bigArtist").textContent = track.artist;
+  $("bigArtist").setAttribute("aria-label", `Open artist ${track.artist}`);
   $("bigCover").alt = "";
   $("dockCover").alt = "";
-  bindArtwork($("dockCover"), track, true);
+  // Update artwork ambience only after a current-track image has loaded and decoded.
+  const applyArtworkAmbience = artwork => {
+    if (!isCurrent(track)) return;
+    const safe = safeImage(artwork || FALLBACK_ART);
+    const value = `url("${safe}")`;
+    $("miniPlayer").style.setProperty("--dock-artwork", value);
+    $("expandedPlayer").style.setProperty("--player-artwork", value);
+    $("appContent").style.setProperty("--ambient-artwork", value);
+  };
+  bindArtwork($("dockCover"), track, true, applyArtworkAmbience);
   bindArtwork($("bigCover"), track, true);
   $("totalTime").textContent = formatTime(track.duration);
   $("currentTime").textContent = "0:00";
