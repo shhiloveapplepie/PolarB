@@ -123,7 +123,9 @@ async function openArtistPage(name, sourceTrack = null) {
   $("artistName").textContent = artist;
   $("artistBio").textContent = "Finding songs and videos for this artist…";
   $("artistYoutubeLink").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(artist);
-  $("artistAvatar").src = safeImage(sourceTrack?.thumb || FALLBACK_ART);
+  $("artistAvatar").classList.remove("artwork-ready");
+  if (sourceTrack) bindArtwork($("artistAvatar"), sourceTrack, false);
+  else { $("artistAvatar").src = FALLBACK_ART; $("artistAvatar").classList.add("artwork-ready"); }
   $("artistSongsGrid").replaceChildren();
   $("artistVideosGrid").replaceChildren();
   $("artistSongsEmpty").hidden = false;
@@ -139,7 +141,7 @@ async function openArtistPage(name, sourceTrack = null) {
     const foundSongs = songResult.status === "fulfilled" ? rankResults(songResult.value, artist).slice(0, 20) : [];
     const foundVideos = videoResult.status === "fulfilled" ? rankResults(videoResult.value, artist).slice(0, 12) : [];
     artistTracks = foundSongs;
-    if (!sourceTrack && foundSongs[0]?.thumb) $("artistAvatar").src = safeImage(foundSongs[0].thumb);
+    if (!sourceTrack && foundSongs[0]) bindArtwork($("artistAvatar"), foundSongs[0], false);
     fillGrid("artistSongsGrid", "artistSongsEmpty", foundSongs, "artistSong");
     fillGrid("artistVideosGrid", "artistVideosEmpty", foundVideos, "video");
     $("artistBio").textContent = "Artist discovery · " + foundSongs.length + " tracks · " + foundVideos.length + " videos. Verified biography and profile-photo metadata are not exposed by the current Worker yet.";
