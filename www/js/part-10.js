@@ -29,28 +29,51 @@ function addCurrentToPlaylist() {
 }
 
 /* =========================================
-   SETTINGS
+   SETTINGS PAGE
    ========================================= */
 
 function openSettings() {
-  if (!$("settingsModal").classList.contains("show")) historyPush("settings");
-  $("settingsModal").classList.add("show");
+  if (activePageId === "settingsPage") return;
+  historyPush("settings");
+  navigate("settingsPage", true);
+  refreshSettingsStatus();
 }
 
 function closeSettings() {
-  $("settingsModal").classList.remove("show");
+  if (activePageId === "settingsPage") navigate("homePage", true);
+}
+
+async function refreshSettingsStatus() {
+  const label = $("settingsEngineStatus");
+  if (!label) return;
+  label.textContent = "Checking…";
+  label.classList.remove("is-online", "is-offline");
+  try {
+    const response = await fetch(WORKER_URL + "/", { cache: "no-store" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (data.status !== "online") throw new Error("Service unavailable");
+    label.textContent = "Online";
+    label.classList.add("is-online");
+  } catch {
+    label.textContent = "Unavailable";
+    label.classList.add("is-offline");
+  }
+}
+
+async function testMusicConnection() {
+  const button = $("testConnectionButton");
+  if (button) { button.disabled = true; button.textContent = "Testing connection…"; }
+  await refreshSettingsStatus();
+  const online = $("settingsEngineStatus")?.classList.contains("is-online");
+  toast(online ? "PolarB service is reachable." : "Could not reach PolarB service.");
+  if (button) { button.disabled = false; button.innerHTML = 'Test connection <span>↗</span>'; }
 }
 
 $("settingsButton").addEventListener("click", openSettings);
-$("settingsModal").addEventListener("click", event => {
-  if (event.target === $("settingsModal")) closeSettings();
-});
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closeSettings();
-    closePlayer();
-  }
+  if (event.key === "Escape" && activePageId === "settingsPage") closeSettings();
 });
 
 $("bigTitle").addEventListener("contextmenu", event => {
