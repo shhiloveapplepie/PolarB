@@ -11,7 +11,7 @@ const polarbArtistRequests = new Map();
 const POLARB_ARTIST_CACHE_TTL = 300000;
 
 // All artist images pass through this resolver. Track artwork is never used as an artist PFP.
-function polarbImageUrl(value, targetSize = 1024) {
+function polarbImageUrl(value, targetSize = 1024, crop = true) {
   const candidates = [];
   const visited = new Set();
   const collect = (node, depth = 0) => {
@@ -32,12 +32,15 @@ function polarbImageUrl(value, targetSize = 1024) {
   collect(value);
   const valid = candidates.filter(item => typeof item.url === "string" && /^https?:/i.test(item.url));
   valid.sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)));
-  return valid[0] ? polarbUpgradeImage(safeImage(valid[0].url), targetSize) : "";
+  if (!valid[0]) return "";
+  const url = safeImage(valid[0].url).replace(/^https?:\/\/lh\d+\.googleusercontent\.com\//i, "https://yt3.googleusercontent.com/");
+  return polarbUpgradeImage(url, targetSize, crop);
 }
 
-function polarbUpgradeImage(url, size = 1024) {
+function polarbUpgradeImage(url, size = 1024, crop = true) {
   if (!url || !/^https?:/i.test(url)) return url;
-  return url.replace(/=(?:w\d+-h\d+|s\d+)(?:-[^?&#]*)?/i, "=s" + size + "-c-k-c0x00ffffff-no-rj");
+  const suffix = crop ? "=s" + size + "-c-k-c0x00ffffff-no-rj" : "=w" + size + "-h" + Math.round(size * 5 / 12) + "-p-l90-rj";
+  return url.replace(/=(?:w\d+-h\d+|s\d+)(?:-[^?&#]*)?/i, suffix);
 }
 const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 
@@ -204,7 +207,7 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (resolvedId) $("artistYoutubeLink").href = "https://music.youtube.com/channel/" + encodeURIComponent(resolvedId);
 
     const hero = document.querySelector(".artist-hero");
-    const banner = profile.banner ? polarbImageUrl(profile.banner, 1600) : "";
+    const banner = profile.banner ? polarbImageUrl(profile.banner, 1600, false) : "";
     if (hero && banner) {
       const bannerImage = new Image();
       bannerImage.onload = () => { if (request === artistSequence) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(banner) + ")"); };
@@ -336,9 +339,8 @@ function closeQueueSheet() {
   if (panel.hidden) return;
   clearTimeout(polarbQueueCloseTimer);
   panel.classList.add("queue-sheet-closing");
-  panel.classList.remove("queue-sheet-open", "queue-dragging");
+  panel.classList.remove("queue-sheet-open");
   $("queueToggle").setAttribute("aria-expanded", "false");
-  panel.style.removeProperty("--queue-drag");
   polarbQueueCloseTimer = setTimeout(() => {
     if (!panel.classList.contains("queue-sheet-open")) panel.hidden = true;
     panel.classList.remove("queue-sheet-closing");
@@ -359,6 +361,8 @@ function toggleQueue() {
   $("queueToggle").setAttribute("aria-expanded", "true");
   renderQueue();
   if (opening) historyPush("queue");
+  // Flush the closed (off-screen) state before adding the open class so the slide-up always animates.
+  void panel.offsetHeight;
   requestAnimationFrame(() => panel.classList.add("queue-sheet-open"));
 }
 
