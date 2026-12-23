@@ -165,92 +165,11 @@ function setTrackInfo(track) {
   updateLikeButton();
 }
 
-function addHistory(track) {
-  history = [track, ...history.filter(item => item.id !== track.id)].slice(0, 40);
-  playCounts[track.id] = (Number(playCounts[track.id]) || 0) + 1;
-  saveStore("polarb_history", history);
-  saveStore("polarb_play_counts", playCounts);
-  renderAll();
-}
-
-function startTrack(track) {
-  if (!track) return;
-  setTrackInfo(track);
-  duration = track.duration || 0;
-  isSeeking = false;
-  addHistory(track);
-  isPlaying = false;
-  updatePlayButtons();
-  if (!playerReady) {
-    toast("YouTube player is still loading.");
-    return;
-  }
-  player.loadVideoById({ videoId: track.id });
-}
-
-function playSong(track) {
-  playlist = songs.slice();
-  currentIndex = playlist.findIndex(item => item.id === track.id);
-  if (currentIndex < 0) { playlist = [track]; currentIndex = 0; }
-  startTrack(playlist[currentIndex]);
-  renderAll();
-}
-
-function playArtistSong(track) {
-  const list = artistTracks.length ? artistTracks : [track];
-  playlist = list.slice();
-  currentIndex = playlist.findIndex(item => item.id === track.id);
-  if (currentIndex < 0) { playlist = [track]; currentIndex = 0; }
-  startTrack(playlist[currentIndex]);
-  renderQueueIfOpen();
-}
-
-function playVideo(track) {
-  playlist = [track]; currentIndex = 0;
-  startTrack(track);
-  renderAll();
-}
-
-function playPlaylist(pl) {
-  playlist = (pl.tracks || []).slice();
-  if (!playlist.length) { toast("This playlist is empty."); return; }
-  currentIndex = 0;
-  startTrack(playlist[0]);
-  renderQueueIfOpen();
-}
-
-function playPlaylistTrack(track) {
-  const pl = playlists.find(item => item.tracks?.some(song => song.id === track.id));
-  if (!pl) { playSong(track); return; }
-  playlist = pl.tracks.slice();
-  currentIndex = playlist.findIndex(item => item.id === track.id);
-  startTrack(playlist[currentIndex]);
-  renderQueueIfOpen();
-}
-
 function togglePlay() {
   if (currentIndex < 0 || !playlist[currentIndex]) { toast("Choose a track first."); return; }
   if (!playerReady) { toast("YouTube player is still loading."); return; }
   if (isPlaying) player.pauseVideo();
   else player.playVideo();
-}
-
-function nextSong() {
-  if (!playlist.length) return;
-  currentIndex = (currentIndex + 1) % playlist.length;
-  startTrack(playlist[currentIndex]);
-  renderQueueIfOpen();
-}
-
-function previousSong() {
-  if (!playlist.length) return;
-  if (playerReady && player.getCurrentTime() > 3) {
-    player.seekTo(0, true);
-    return;
-  }
-  currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
-  startTrack(playlist[currentIndex]);
-  renderQueueIfOpen();
 }
 
 function reskip() {

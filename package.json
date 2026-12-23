@@ -5,8 +5,9 @@
   "description": "PolarB hybrid music player for Android",
   "scripts": {
     "android:init": "cap add android",
-    "android:sync": "cap sync android",
-    "android:build": "cap sync android && cd android && ./gradlew assembleDebug"
+    "android:sync": "npm run bundle:bridge && cap sync android",
+    "android:build": "npm run bundle:bridge && cap sync android && cd android && ./gradlew assembleDebug",
+    "bundle:bridge": "esbuild www/js/native-bridge.js --bundle --format=iife --outfile=www/js/native-bridge.bundle.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",

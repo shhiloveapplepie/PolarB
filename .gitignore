@@ -7,3 +7,4 @@ android/app/build/
 *.keystore
 local.properties
 .env
+www/js/native-bridge.bundle.js

@@ -7,6 +7,32 @@ function textOf(column) {
     ?.map(run => run.text || "").join("").trim() || "";
 }
 
+function runsText(value) {
+  if (typeof value === "string") return value.trim();
+  if (!value) return "";
+  if (typeof value.simpleText === "string") return value.simpleText.trim();
+  return (value.runs || []).map(run => run.text || "").join("").trim();
+}
+
+function collectRenderers(node, key, limit = 240) {
+  const found = [];
+  const walk = current => {
+    if (!current || typeof current !== "object" || found.length >= limit) return;
+    if (current[key]) found.push(current[key]);
+    for (const value of Array.isArray(current) ? current : Object.values(current)) {
+      if (value && typeof value === "object") walk(value);
+    }
+  };
+  walk(node);
+  return found;
+}
+
+function bestThumbnail(thumbnails) {
+  const list = (Array.isArray(thumbnails) ? thumbnails : []).filter(item => item?.url);
+  list.sort((a, b) => ((Number(b.width) || 0) * (Number(b.height) || 0)) - ((Number(a.width) || 0) * (Number(a.height) || 0)));
+  return list[0]?.url || "";
+}
+
 function getVideoId(item) {
   return (
     item?.playlistItemData?.videoId ||
@@ -61,20 +87,30 @@ function getThumbnail(item) {
 }
 
 function parseMusicItem(item) {
-  const columns = item.flexColumns || [];
+  const columns = item?.flexColumns || [];
   const title = textOf(columns[0]);
   const metadata = textOf(columns[1]);
   const extra = textOf(columns[2]);
   const id = getVideoId(item);
+  if (!id || !title) return null;
+  const runs = columns[1]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs || [];
+  const artists = [];
+  const seen = new Set();
+  for (const run of runs) {
+    const name = String(run?.text || "").trim();
+    const browseId = run?.navigationEndpoint?.browseEndpoint?.browseId || "";
+    if (!name || !browseId.startsWith("UC") || seen.has(browseId)) continue;
+    seen.add(browseId);
+    artists.push({ name, browseId });
+  }
   const parts = metadata.split(/\s[•·]\s/).map(value => value.trim()).filter(Boolean);
+  const artist = artists.length ? artists.map(a => a.name).join(", ") : parts[0] || "Unknown artist";
   const duration = parseDuration(metadata + " " + extra);
-  const artist = parts[0] || "Unknown artist";
   const musicVideoType = item?.overlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer
     ?.playNavigationEndpoint?.watchEndpoint?.watchEndpointMusicSupportedConfigs
     ?.watchEndpointMusicConfig?.musicVideoType || "";
-  if (!id || !title) return null;
   return {
-    id, title, artist, thumb: getThumbnail(item),
+    id, title, artist, artists, thumb: getThumbnail(item),
     fallbackThumb: `https://i.ytimg.com/vi/${encodeURIComponent(id)}/maxresdefault.jpg`,
     duration, durationText: duration ? formatTime(duration) : "",
     musicVideoType, metadata
@@ -84,19 +120,9 @@ function parseMusicItem(item) {
 function parseInnerTube(data) {
   const found = [];
   const seen = new Set();
-  function walk(node) {
-    if (!node || typeof node !== "object") return;
-    if (node.musicResponsiveListItemRenderer) {
-      const track = parseMusicItem(node.musicResponsiveListItemRenderer);
-      if (track && !seen.has(track.id)) { seen.add(track.id); found.push(track); }
-    }
-    if (Array.isArray(node)) node.forEach(walk);
-    else {
-      for (const [key, value] of Object.entries(node)) {
-        if (key !== "musicResponsiveListItemRenderer" && value && typeof value === "object") walk(value);
-      }
-    }
+  for (const item of collectRenderers(data, "musicResponsiveListItemRenderer")) {
+    const track = parseMusicItem(item);
+    if (track && !seen.has(track.id)) { seen.add(track.id); found.push(track); }
   }
-  walk(data);
   return found;
 }

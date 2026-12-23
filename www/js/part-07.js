@@ -33,7 +33,6 @@ async function searchMusic() {
   $("searchCaption").textContent = `Searching for “${query}”`;
   switchResultTab("songs");
   setLoading(true);
-  setApiStatus("Searching…");
 
   try {
     const [songResult, videoResult] = await Promise.allSettled([
@@ -54,13 +53,14 @@ async function searchMusic() {
     videos = rawVideos;
     setLoading(false);
     renderAll();
+    $("songsEmpty").textContent = "No matching songs found.";
+    $("videosEmpty").textContent = "No matching videos found.";
 
     $("songsSubtitle").textContent = songResult.status === "fulfilled"
       ? "Ranked by song and artist relevance" : "Songs request failed";
     $("videosSubtitle").textContent = videoResult.status === "fulfilled"
       ? "Music videos and performances" : "Videos request failed";
     $("searchCaption").textContent = `${songs.length} songs · ${videos.length} videos for “${query}”`;
-    setApiStatus(`Connected · ${songs.length} songs · ${videos.length} videos`, true);
 
     if (songResult.status === "rejected" || videoResult.status === "rejected") {
       toast("One search filter failed. Showing available results.");
@@ -75,7 +75,6 @@ async function searchMusic() {
     renderAll();
     $("songsEmpty").textContent = error.message;
     $("videosEmpty").textContent = "Check your connection or try again.";
-    setApiStatus("Search failed");
     toast(error.message);
     console.error("PolarB search error:", error);
   }
@@ -114,45 +113,6 @@ document.addEventListener("click", event => {
     $("songFilterButton").setAttribute("aria-expanded", "false");
   }
 });
-
-async function openArtistPage(name, sourceTrack = null) {
-  const artist = String(name || "").trim();
-  if (!artist || artist === "Unknown artist") return;
-  const request = ++artistSequence;
-  artistReturnPage = activePageId === "artistPage" ? artistReturnPage : activePageId;
-  navigate("artistPage");
-  $("artistName").textContent = artist;
-  $("artistBio").textContent = "Finding songs and videos for this artist…";
-  $("artistYoutubeLink").href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(artist);
-  $("artistAvatar").classList.remove("artwork-ready");
-  if (sourceTrack) bindArtwork($("artistAvatar"), sourceTrack, false);
-  else { $("artistAvatar").src = FALLBACK_ART; $("artistAvatar").classList.add("artwork-ready"); }
-  $("artistSongsGrid").replaceChildren();
-  $("artistVideosGrid").replaceChildren();
-  $("artistSongsEmpty").hidden = false;
-  $("artistVideosEmpty").hidden = false;
-  $("artistSongsEmpty").textContent = "Loading artist songs…";
-  $("artistVideosEmpty").textContent = "Loading artist videos…";
-  try {
-    const [songResult, videoResult] = await Promise.allSettled([
-      innerTubeSearch(artist, "songs"),
-      innerTubeSearch(artist, "videos")
-    ]);
-    if (request !== artistSequence) return;
-    const foundSongs = songResult.status === "fulfilled" ? rankResults(songResult.value, artist).slice(0, 20) : [];
-    const foundVideos = videoResult.status === "fulfilled" ? rankResults(videoResult.value, artist).slice(0, 12) : [];
-    artistTracks = foundSongs;
-    if (!sourceTrack && foundSongs[0]) bindArtwork($("artistAvatar"), foundSongs[0], false);
-    fillGrid("artistSongsGrid", "artistSongsEmpty", foundSongs, "artistSong");
-    fillGrid("artistVideosGrid", "artistVideosEmpty", foundVideos, "video");
-    $("artistBio").textContent = "Artist discovery · " + foundSongs.length + " tracks · " + foundVideos.length + " videos. Verified biography and profile-photo metadata are not exposed by the current Worker yet.";
-  } catch (error) {
-    if (request !== artistSequence) return;
-    $("artistBio").textContent = "Could not load this artist. Check your connection and try again.";
-    $("artistSongsEmpty").textContent = error.message;
-    $("artistVideosEmpty").textContent = "Artist videos unavailable.";
-  }
-}
 
 let activePageId = "homePage";
 

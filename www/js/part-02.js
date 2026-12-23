@@ -4,6 +4,7 @@
 
 function toast(message) {
   const element = $("toast");
+  if (!element) return;
   element.textContent = message;
   element.classList.add("show");
   clearTimeout(toastTimer);
@@ -30,6 +31,7 @@ function formatTime(seconds) {
 }
 
 function parseDuration(value) {
+  if (typeof value === "number" && Number.isFinite(value) && value > 0) return Math.floor(value);
   const matches = String(value || "").match(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g) || [];
   for (const match of matches) {
     const parts = match.split(":").map(Number);
@@ -39,10 +41,6 @@ function parseDuration(value) {
   return 0;
 }
 
-function setApiStatus(message, success = false) {
-  $("apiStatus").textContent = message;
-  $("apiStatus").style.color = success ? "#22b982" : "var(--coral)";
-}
 
 function normalizeText(value = "") {
   return String(value).toLowerCase().normalize("NFD")

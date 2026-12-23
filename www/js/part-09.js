@@ -85,15 +85,6 @@ function openPlayer() {
   requestAnimationFrame(() => panel.scrollTo({ top: 0, behavior: "instant" }));
 }
 
-function closePlayer() {
-  const panel = $("expandedPlayer");
-  panel.classList.remove("show", "player-dragging");
-  panel.style.removeProperty("--player-drag");
-  document.body.classList.remove("player-open");
-  $("queuePanel").hidden = true;
-  $("queueToggle").setAttribute("aria-expanded", "false");
-}
-
 // Full player follows the finger while swiping down, then dismisses on release.
 (() => {
   const panel = $("expandedPlayer");
@@ -131,104 +122,8 @@ function historyPush(view) {
   try { window.history.pushState({ polarbView: view, pageId: activePageId }, ""); } catch {}
 }
 
-function toggleQueue() {
-  const panel = $("queuePanel");
-  const opening = panel.hidden;
-  if (opening) historyPush("queue");
-  panel.hidden = !opening;
-  $("queueToggle").setAttribute("aria-expanded", String(opening));
-  if (opening) {
-    renderQueue();
-    panel.classList.remove("queue-enter");
-    requestAnimationFrame(() => panel.classList.add("queue-enter"));
-  } else {
-    panel.classList.remove("queue-enter");
-  }
-}
-
 function openLyrics() {
   toast("Lyrics view is coming soon.");
-}
-
-function handleAppBack() {
-  if (!$("queuePanel").hidden) {
-    $("queuePanel").hidden = true;
-    $("queueToggle").setAttribute("aria-expanded", "false");
-    $("queuePanel").classList.remove("queue-enter");
-    return true;
-  }
-  if ($("expandedPlayer").classList.contains("show")) {
-    closePlayer();
-    return true;
-  }
-  if ($("settingsModal").classList.contains("show")) {
-    closeSettings();
-    return true;
-  }
-  if (activePageId === "artistPage") {
-    navigate(artistReturnPage || "homePage", true);
-    return true;
-  }
-  if (activePageId !== "homePage") {
-    navigate("homePage", true);
-    return true;
-  }
-  return false;
-}
-window.PolarBHandleBack = handleAppBack;
-
-window.addEventListener("popstate", event => {
-  if (event.state?.pageId && event.state.pageId !== activePageId) {
-    navigate(event.state.pageId, true);
-    return;
-  }
-  handleAppBack();
-});
-
-function renderQueueIfOpen() {
-  if (!$("queuePanel").hidden) renderQueue();
-}
-
-function renderQueue() {
-  const list = $("queueList");
-  list.replaceChildren();
-  playlist.forEach((track, index) => {
-    const element = document.createElement("div");
-    element.className = "queue-item";
-    element.tabIndex = 0;
-    element.setAttribute("role", "button");
-    element.setAttribute("aria-label", `Play ${track.title} by ${track.artist}`);
-    const img = document.createElement("img");
-    img.alt = "";
-    bindArtwork(img, track);
-    const info = document.createElement("div");
-    info.style.cssText = "min-width:0;flex:1";
-    const title = document.createElement("div");
-    title.className = "queue-item-title";
-    title.textContent = track.title;
-    const artist = document.createElement("div");
-    artist.className = "queue-item-artist";
-    artist.textContent = track.artist;
-    info.append(title, artist);
-    element.append(img, info);
-    if (index === currentIndex) {
-      element.classList.add("queue-current");
-      element.setAttribute("aria-current", "true");
-    }
-    const selectTrack = () => {
-      currentIndex = index;
-      startTrack(track);
-      renderQueue();
-    };
-    element.addEventListener("click", selectTrack);
-    element.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        selectTrack();
-      }
-    });
-    list.appendChild(element);
-  });
 }
 
 /* =========================================
