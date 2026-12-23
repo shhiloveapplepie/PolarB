@@ -84,6 +84,12 @@ async function polarbExtractArtworkPalette(url) {
         if (!context) return resolve(null);
         context.drawImage(image, 0, 0, 24, 24);
         const pixels = context.getImageData(0, 0, 24, 24).data;
+        if (typeof window.polarbCorePalette === "function") {
+          try {
+            const wasmPalette = window.polarbCorePalette(pixels, 24 * 24, 4);
+            if (wasmPalette) { resolve(wasmPalette); return; }
+          } catch {}
+        }
         const buckets = new Map();
         let totalR = 0, totalG = 0, totalB = 0, count = 0;
         for (let i = 0; i < pixels.length; i += 16) {

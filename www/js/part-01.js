@@ -4,6 +4,33 @@
    POLARB MUSIC PLAYER
    ========================================= */
 
+/* Keep the app frame fixed: block pinch zoom, multi-touch pan and sideways
+   swipes outside intentional horizontal scrollers and sliders. */
+(function lockViewportGestures() {
+  let startX = 0, startY = 0, tracking = false;
+  const allowsHorizontal = target => !!target && typeof target.closest === "function" &&
+    !!target.closest("#continueGrid, input[type='range'], .big-range, [data-horizontal-scroll]");
+  document.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1) { tracking = false; return; }
+    tracking = true;
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", event => {
+    if (event.touches.length !== 1) { event.preventDefault(); return; }
+    if (!tracking) return;
+    const touch = event.touches[0];
+    const dx = Math.abs(touch.clientX - startX);
+    const dy = Math.abs(touch.clientY - startY);
+    if (dx < 8 && dy < 8) return;
+    if (allowsHorizontal(event.target)) return;
+    if (dx > dy) event.preventDefault();
+  }, { passive: false });
+  document.addEventListener("touchend", event => { if (!event.touches.length) tracking = false; }, { passive: true });
+  document.addEventListener("touchcancel", () => { tracking = false; }, { passive: true });
+  document.addEventListener("gesturestart", event => event.preventDefault());
+})();
+
 const $ = id => document.getElementById(id);
 const FALLBACK_ART = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='1' y2='1'%3E%3Cstop stop-color='%237657e8'/%3E%3Cstop offset='1' stop-color='%23fb8b78'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23g)'/%3E%3Cpath d='M165 110v155a45 45 0 1 1-22-39V145l130-28v128a45 45 0 1 1-22-39V90z' fill='white' opacity='.88'/%3E%3C/svg%3E";
 const ICON = {

@@ -52,7 +52,7 @@ function makeCard(track, type) {
   play.innerHTML = ICON.play;
   const time = document.createElement("div");
   time.className = "track-duration";
-  time.textContent = track.duration ? formatTime(track.duration) : "Duration unavailable";
+  time.textContent = track.duration ? formatTime(track.duration) : "";
   card.append(art, info, play, time);
 
   const playTrack = () => {

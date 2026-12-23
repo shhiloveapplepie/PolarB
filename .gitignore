@@ -8,3 +8,4 @@ android/app/build/
 local.properties
 .env
 www/js/native-bridge.bundle.js
+native/polarb-core/target/

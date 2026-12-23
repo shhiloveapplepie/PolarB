@@ -7,7 +7,8 @@
     "android:init": "cap add android",
     "android:sync": "npm run bundle:bridge && cap sync android",
     "android:build": "npm run bundle:bridge && cap sync android && cd android && ./gradlew assembleDebug",
-    "bundle:bridge": "esbuild www/js/native-bridge.js --bundle --format=iife --outfile=www/js/native-bridge.bundle.js"
+    "bundle:bridge": "esbuild www/js/native-bridge.js --bundle --format=iife --outfile=www/js/native-bridge.bundle.js",
+    "build:wasm": "node scripts/build-wasm.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
