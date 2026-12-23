@@ -184,8 +184,13 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
   $("artistYoutubeLink").href = browseId
     ? "https://music.youtube.com/channel/" + encodeURIComponent(browseId)
     : "https://music.youtube.com/search?q=" + encodeURIComponent(artistName);
-  $("artistAvatar").src = FALLBACK_ART;
-  $("artistAvatar").classList.add("artwork-ready");
+  const artistAvatar = $("artistAvatar");
+  const hero = document.querySelector(".artist-hero");
+  artistAvatar.onload = null;
+  artistAvatar.onerror = null;
+  artistAvatar.src = FALLBACK_ART;
+  artistAvatar.classList.add("artwork-ready");
+  if (hero) hero.style.removeProperty("--artist-banner");
   $("artistStats").textContent = "Artist profile";
   ["artistSongsGrid", "artistVideosGrid", "artistAlbumsGrid", "artistSinglesGrid", "relatedArtistsGrid"]
     .forEach(id => { const node = $(id); if (node) node.replaceChildren(); });
@@ -206,27 +211,48 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (profile.name) $("artistName").textContent = profile.name;
     if (resolvedId) $("artistYoutubeLink").href = "https://music.youtube.com/channel/" + encodeURIComponent(resolvedId);
 
-    const hero = document.querySelector(".artist-hero");
     const banner = profile.banner ? polarbImageUrl(profile.banner, 1600, false) : "";
-    if (hero && banner) {
-      const bannerImage = new Image();
-      bannerImage.onload = () => { if (request === artistSequence) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(banner) + ")"); };
-      bannerImage.onerror = () => hero.style.removeProperty("--artist-banner");
-      bannerImage.src = banner;
-    } else if (hero) hero.style.removeProperty("--artist-banner");
-
-    const avatarImage = $("artistAvatar");
     const avatar = profile.avatar ? polarbImageUrl(profile.avatar, 1024) : "";
-    if (avatar) {
+    const avatarImage = artistAvatar;
+    const markAvatarReady = () => { if (request === artistSequence) avatarImage.classList.add("artwork-ready"); };
+    const setBanner = url => {
+      if (!hero || request !== artistSequence) return;
+      if (url) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(url) + ")");
+      else hero.style.removeProperty("--artist-banner");
+    };
+    const loadBanner = (url, retryUrl = "") => {
+      if (!url) { setBanner(""); return; }
+      const bannerImage = new Image();
+      bannerImage.onload = () => setBanner(url);
+      bannerImage.onerror = () => {
+        if (request !== artistSequence) return;
+        if (retryUrl && retryUrl !== url) loadBanner(retryUrl);
+        else setBanner("");
+      };
+      bannerImage.src = url;
+    };
+    const loadAvatar = (url, retryUrl = "") => {
+      if (!url) {
+        avatarImage.onload = null;
+        avatarImage.onerror = null;
+        avatarImage.src = FALLBACK_ART;
+        markAvatarReady();
+        return;
+      }
       avatarImage.loading = "eager";
       avatarImage.decoding = "async";
-      avatarImage.onload = async () => { try { if (avatarImage.decode) await avatarImage.decode(); } catch {} if (request === artistSequence) avatarImage.classList.add("artwork-ready"); };
-      avatarImage.onerror = () => { avatarImage.onerror = null; avatarImage.src = FALLBACK_ART; avatarImage.classList.add("artwork-ready"); };
-      if (avatarImage.src !== avatar) avatarImage.src = avatar;
-    } else {
-      avatarImage.src = FALLBACK_ART;
-      avatarImage.classList.add("artwork-ready");
-    }
+      avatarImage.onload = async () => { try { if (avatarImage.decode) await avatarImage.decode(); } catch {} markAvatarReady(); };
+      avatarImage.onerror = () => {
+        if (request !== artistSequence) return;
+        if (retryUrl && retryUrl !== url) { loadAvatar(retryUrl); return; }
+        avatarImage.onerror = null;
+        avatarImage.src = FALLBACK_ART;
+        markAvatarReady();
+      };
+      if (avatarImage.src !== url) avatarImage.src = url;
+    };
+    loadBanner(banner, avatar);
+    loadAvatar(avatar, banner);
 
     const songs = Array.isArray(data.songs) ? data.songs : [];
     const videos = Array.isArray(data.videos) ? data.videos : [];
