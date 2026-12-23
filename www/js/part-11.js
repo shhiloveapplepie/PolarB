@@ -8,15 +8,59 @@ let polarbQueueCloseTimer = 0;
 let polarbQueueSeed = [];
 let polarbPreviousTracks = [];
 const polarbArtistCache = new Map();
+const polarbArtistRequests = new Map();
 const POLARB_ARTIST_CACHE_TTL = 300000;
+
+// All artist images pass through this resolver. Track artwork is never used as an artist PFP.
 function polarbImageUrl(value, targetSize = 1024) {
-  if (typeof value === "string") return polarbUpgradeImage(safeImage(value), targetSize);
-  if (!value || typeof value !== "object") return "";
-  const direct = value.url || value.src || value.thumbnail?.url || value.thumbnail?.thumbnails?.at?.(-1)?.url;
-  if (direct) return polarbUpgradeImage(safeImage(direct), targetSize);
-  const list = Array.isArray(value) ? value : (value.thumbnails || value.avatar?.thumbnails || value.thumbnail?.thumbnails || []);
-  const best = Array.isArray(list) ? list.filter(item => item?.url).sort((a,b)=>((b.width||0)*(b.height||0))-((a.width||0)*(a.height||0)))[0] : null;
-  return best?.url ? polarbUpgradeImage(safeImage(best.url), targetSize) : "";
+  const candidates = [];
+  const visited = new Set();
+  const collect = (node, depth = 0) => {
+    if (!node || depth > 5 || visited.has(node)) return;
+    if (typeof node === "string") {
+      if (/^https?:/i.test(node)) candidates.push({ url: node, width: 0, height: 0 });
+      return;
+    }
+    if (typeof node !== "object") return;
+    visited.add(node);
+    if (Array.isArray(node)) { node.forEach(item => collect(item, depth + 1)); return; }
+    if (typeof node.url === "string") candidates.push(node);
+    if (typeof node.src === "string") candidates.push({ url: node.src, width: node.width || 0, height: node.height || 0 });
+    for (const key of ["thumbnails", "thumbnail", "avatar", "images", "image", "sources"]) {
+      if (node[key]) collect(node[key], depth + 1);
+    }
+  };
+  collect(value);
+  const valid = candidates.filter(item => typeof item.url === "string" && /^https?:/i.test(item.url));
+  valid.sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)));
+  return valid[0] ? polarbUpgradeImage(safeImage(valid[0].url), targetSize) : "";
+}
+function polarbArtistImages(profile = {}) {
+  const avatar = polarbImageUrl(
+    profile.avatar || profile.profilePicture || profile.artistAvatar ||
+    profile.thumbnails || profile.thumbnail || profile.images,
+    1024
+  );
+  const banner = polarbImageUrl(
+    profile.banner || profile.bannerThumbnails || profile.visualHeader ||
+    profile.background || profile.header,
+    1920
+  );
+  return { avatar, banner };
+}
+async function polarbGetArtistData(name, browseId = "", timeout = 12000) {
+  const key = browseId || polarbNormalizeArtist(name);
+  const cached = polarbArtistCache.get(key);
+  if (cached && cached.expires > Date.now()) return cached.data;
+  if (polarbArtistRequests.has(key)) return polarbArtistRequests.get(key);
+  const request = polarbWorker("/artist", { name, browseId }, timeout).then(data => {
+    polarbArtistCache.set(key, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
+    const resolvedId = data?.artist?.browseId;
+    if (resolvedId && resolvedId !== key) polarbArtistCache.set(resolvedId, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
+    return data;
+  }).finally(() => polarbArtistRequests.delete(key));
+  polarbArtistRequests.set(key, request);
+  return request;
 }
 function polarbUpgradeImage(url, size = 1024) {
   if (!url || !/^https?:/i.test(url)) return url;
@@ -236,14 +280,16 @@ async function fillRelatedArtists(items) {
   const unique = [];
   const seen = new Set();
   for (const item of Array.isArray(items) ? items : []) {
-    const id = item?.browseId || item?.id || "";
+    const browseId = item?.browseId || item?.id || "";
     const name = String(item?.name || item?.title || "").trim();
-    if (!name || seen.has(id || name.toLowerCase())) continue;
-    seen.add(id || name.toLowerCase());
-    unique.push({ ...item, name, browseId: id });
+    const key = browseId || polarbNormalizeArtist(name);
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    unique.push({ name, browseId });
   }
   empty.hidden = unique.length > 0;
   if (!unique.length) empty.textContent = "No related artists found.";
+  const nodes = new Map();
   const fragment = document.createDocumentFragment();
   for (const artist of unique) {
     const button = document.createElement("button");
@@ -256,8 +302,7 @@ async function fillRelatedArtists(items) {
     img.loading = "lazy";
     img.decoding = "async";
     img.alt = "";
-    img.src = polarbImageUrl(artist.thumbnail) || polarbImageUrl(artist.thumbnails) || FALLBACK_ART;
-    img.onerror = () => { img.onerror = null; img.src = FALLBACK_ART; };
+    img.src = FALLBACK_ART;
     art.append(img);
     const info = document.createElement("div");
     info.className = "track-info";
@@ -269,20 +314,20 @@ async function fillRelatedArtists(items) {
     meta.textContent = "Artist";
     info.append(title, meta);
     button.append(art, info);
+    nodes.set(artist.browseId || polarbNormalizeArtist(artist.name), img);
     fragment.append(button);
   }
   grid.append(fragment);
-  const missing = unique.filter(item => !(item.thumbnail?.url || item.thumbnails?.length)).slice(0, 8);
-  await Promise.allSettled(missing.map(async artist => {
-    const key = artist.browseId || polarbNormalizeArtist(artist.name);
-    const cached = polarbArtistCache.get(key);
-    const data = cached && cached.expires > Date.now() ? cached.data : await polarbWorker("/artist", { name: artist.name, browseId: artist.browseId || "" }, 10000);
-    if (!cached) polarbArtistCache.set(key, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
-    const best = polarbImageUrl(data?.artist?.avatar) || polarbImageUrl(data?.artist?.thumbnail) || polarbImageUrl(data?.artist?.thumbnails);
-    if (best) {
-      const image = [...grid.querySelectorAll(".related-artist-card")].find(node => node.querySelector(".track-name")?.textContent === artist.name)?.querySelector("img");
-      if (image) image.src = best;
-    }
+  await Promise.allSettled(unique.map(async artist => {
+    try {
+      const data = await polarbGetArtistData(artist.name, artist.browseId, 10000);
+      const images = polarbArtistImages(data?.artist || {});
+      const image = nodes.get(artist.browseId || polarbNormalizeArtist(artist.name));
+      if (image && images.avatar) {
+        image.onerror = () => { image.onerror = null; image.src = FALLBACK_ART; };
+        image.src = images.avatar;
+      }
+    } catch {}
   }));
 }
 async function openArtistPage(name, sourceTrack = null, browseId = "") {
@@ -313,14 +358,10 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
   $("artistVideosEmpty").textContent = "Loading artist videos…";
 
   try {
-    const cacheKey = browseId || polarbNormalizeArtist(artistName);
-    const cached = polarbArtistCache.get(cacheKey);
-    const data = cached && cached.expires > Date.now() ? cached.data : await polarbWorker("/artist", { name: artistName, browseId }, 12000);
-    if (!cached || cached.expires <= Date.now()) polarbArtistCache.set(cacheKey, { data, expires: Date.now() + POLARB_ARTIST_CACHE_TTL });
+    const data = await polarbGetArtistData(artistName, browseId, 12000);
     if (request !== artistSequence) return;
     const profile = data.artist || {};
-    const avatar = polarbImageUrl(profile.avatar, 1024) || polarbImageUrl(profile.thumbnail, 1024) || polarbImageUrl(profile.thumbnails, 1024);
-    const banner = polarbImageUrl(profile.banner || profile.header || profile.background, 1920);
+    const { avatar, banner } = polarbArtistImages(profile);
     const hero = document.querySelector(".artist-hero");
     if (hero && banner) {
       const bannerImage = new Image();
