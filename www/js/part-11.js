@@ -42,6 +42,15 @@ function polarbUpgradeImage(url, size = 1024, crop = true) {
   const suffix = crop ? "=s" + size + "-c-k-c0x00ffffff-no-rj" : "=w" + size + "-h" + Math.round(size * 5 / 12) + "-p-l90-rj";
   return url.replace(/=(?:w\d+-h\d+|s\d+)(?:-[^?&#]*)?/i, suffix);
 }
+
+function polarbArtistPhotoUrl(profile = {}, size = 1600) {
+  const source = profile.banner || profile.avatar || "";
+  if (!source) return "";
+  const url = safeImage(typeof source === "string" ? source : "");
+  if (!url || url === FALLBACK_ART) return "";
+  const normalized = url.replace(/^https?:\/\/lh\d+\.googleusercontent\.com\//i, "https://yt3.googleusercontent.com/");
+  return normalized.replace(/=(?:w\d+-h\d+|s\d+)(?:-[^?&#]*)?/i, "=s" + size);
+}
 const polarbNormalizeArtist = value => String(value || "").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 
 async function polarbGetArtistData(name, browseId = "", timeout = 12000) {
@@ -211,8 +220,9 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
     if (profile.name) $("artistName").textContent = profile.name;
     if (resolvedId) $("artistYoutubeLink").href = "https://music.youtube.com/channel/" + encodeURIComponent(resolvedId);
 
-    const banner = profile.banner ? polarbImageUrl(profile.banner, 1600, false) : "";
-    const avatar = profile.avatar ? polarbImageUrl(profile.avatar, 1024) : "";
+    const photo = polarbArtistPhotoUrl(profile, 1600);
+    const rawFallback = safeImage(profile.avatar || profile.banner || "");
+    const fallbackPhoto = rawFallback && rawFallback !== FALLBACK_ART && rawFallback !== photo ? rawFallback : "";
     const avatarImage = artistAvatar;
     const markAvatarReady = () => { if (request === artistSequence) avatarImage.classList.add("artwork-ready"); };
     const setBanner = url => {
@@ -220,39 +230,34 @@ async function openArtistPage(name, sourceTrack = null, browseId = "") {
       if (url) hero.style.setProperty("--artist-banner", "url(" + JSON.stringify(url) + ")");
       else hero.style.removeProperty("--artist-banner");
     };
-    const loadBanner = (url, retryUrl = "") => {
-      if (!url) { setBanner(""); return; }
-      const bannerImage = new Image();
-      bannerImage.onload = () => setBanner(url);
-      bannerImage.onerror = () => {
-        if (request !== artistSequence) return;
-        if (retryUrl && retryUrl !== url) loadBanner(retryUrl);
-        else setBanner("");
-      };
-      bannerImage.src = url;
-    };
-    const loadAvatar = (url, retryUrl = "") => {
+    const loadPhoto = (url, retryUrl = "") => {
       if (!url) {
         avatarImage.onload = null;
         avatarImage.onerror = null;
         avatarImage.src = FALLBACK_ART;
         markAvatarReady();
+        setBanner("");
         return;
       }
       avatarImage.loading = "eager";
       avatarImage.decoding = "async";
-      avatarImage.onload = async () => { try { if (avatarImage.decode) await avatarImage.decode(); } catch {} markAvatarReady(); };
+      avatarImage.onload = async () => {
+        try { if (avatarImage.decode) await avatarImage.decode(); } catch {}
+        if (request !== artistSequence) return;
+        setBanner(url);
+        markAvatarReady();
+      };
       avatarImage.onerror = () => {
         if (request !== artistSequence) return;
-        if (retryUrl && retryUrl !== url) { loadAvatar(retryUrl); return; }
+        if (retryUrl && retryUrl !== url) { loadPhoto(retryUrl); return; }
         avatarImage.onerror = null;
         avatarImage.src = FALLBACK_ART;
         markAvatarReady();
+        setBanner("");
       };
       if (avatarImage.src !== url) avatarImage.src = url;
     };
-    loadBanner(banner, avatar);
-    loadAvatar(avatar, banner);
+    loadPhoto(photo, fallbackPhoto);
 
     const songs = Array.isArray(data.songs) ? data.songs : [];
     const videos = Array.isArray(data.videos) ? data.videos : [];
