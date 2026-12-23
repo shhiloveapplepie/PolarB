@@ -708,7 +708,7 @@ function handleAppBack() {
     closePlayer();
     return true;
   }
-  if ($("settingsModal").classList.contains("show")) {
+  if (activePageId === "settingsPage") {
     closeSettings();
     return true;
   }
