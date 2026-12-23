@@ -34,8 +34,7 @@ function addCurrentToPlaylist() {
 
 function openSettings() {
   if (activePageId === "settingsPage") return;
-  historyPush("settings");
-  navigate("settingsPage", true);
+  navigate("settingsPage");
   refreshSettingsStatus();
 }
 
