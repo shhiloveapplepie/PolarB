@@ -45,12 +45,13 @@ async function searchMusic() {
 
     const rawSongs = songResult.status === "fulfilled" ? rankResults(songResult.value, query) : [];
     const rawVideos = videoResult.status === "fulfilled" ? rankResults(videoResult.value, query) : [];
-    const readyArtwork = await prepareSearchArtwork([...rawSongs, ...rawVideos], requestId);
-    if (requestId !== searchSequence) return;
-    songs = readyArtwork.slice(0, rawSongs.length);
-    searchBaseSongs = songs.slice();
+
+    // Render metadata immediately. Artwork is loaded by each card independently;
+    // a slow or unavailable image host must never hold the entire search screen.
+    songs = rawSongs;
+    searchBaseSongs = rawSongs.slice();
     songSortMode = "relevance";
-    videos = readyArtwork.slice(rawSongs.length);
+    videos = rawVideos;
     setLoading(false);
     renderAll();
 
