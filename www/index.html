@@ -120,18 +120,14 @@
   <div class="queue-panel" id="queuePanel" hidden><div class="queue-title">Up next</div><div id="queueList"></div></div>
  </div>
 </div>
-<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
- <div class="modal-box">
-  <div class="modal-head"><h2 class="modal-title" id="settingsTitle">Settings</h2><button class="icon-btn" onclick="closeSettings()">×</button></div>
-  <p class="modal-copy">PolarB uses YouTube Music search through your Cloudflare Worker and YouTube's embedded player.</p>
-  <div class="setting-row">
-   <div><div class="setting-label">Appearance</div><div class="setting-desc">Choose your preferred theme.</div></div>
-   <div class="theme-switch"><button class="theme-option" data-theme-choice="system" onclick="setTheme('system')">Auto</button><button class="theme-option" data-theme-choice="dark" onclick="setTheme('dark')">Dark</button><button class="theme-option" data-theme-choice="light" onclick="setTheme('light')">Light</button></div>
-  </div>
-  <div class="status-box"><div class="status-label">SEARCH STATUS</div><div id="apiStatus" class="status-value">Checking Worker…</div></div>
-  <button class="primary-btn modal-done" onclick="closeSettings()">Done</button>
+<section class="page settings-page" id="settingsPage" aria-label="Settings">
+ <div class="page-inner settings-inner">
+  <div class="settings-page-head"><button class="artist-back" type="button" onclick="closeSettings()"><span>←</span> Back</button><div><div class="eyebrow">PERSONALIZE POLARB</div><h1 class="search-heading">Settings</h1><p class="search-caption">Make your listening experience yours.</p></div></div>
+  <section class="settings-section"><div class="settings-section-heading"><span class="settings-icon">◐</span><div><h2>Appearance</h2><p>Choose how PolarB looks on this device.</p></div></div><div class="settings-card"><div class="setting-row"><div><div class="setting-label">Theme</div><div class="setting-desc">Follow your device or choose a theme.</div></div><div class="theme-switch"><button class="theme-option" data-theme-choice="system" onclick="setTheme('system')">Auto</button><button class="theme-option" data-theme-choice="dark" onclick="setTheme('dark')">Dark</button><button class="theme-option" data-theme-choice="light" onclick="setTheme('light')">Light</button></div></div></div></section>
+  <section class="settings-section"><div class="settings-section-heading"><span class="settings-icon">♫</span><div><h2>Music Engine</h2><p>Connection and music data source.</p></div></div><div class="settings-card engine-card"><div class="engine-status-row"><div><div class="setting-label">Search service</div><div class="setting-desc">Current music catalog connection.</div></div><span class="engine-status" id="settingsEngineStatus">Checking…</span></div><button class="settings-action" type="button" id="testConnectionButton" onclick="testMusicConnection()">Test connection <span>↗</span></button><p class="settings-help">Native InnerTube engine and device proxy support are being integrated. Search currently uses the configured PolarB service.</p></div></section>
+  <section class="settings-section"><div class="settings-section-heading"><span class="settings-icon">ⓘ</span><div><h2>About</h2><p>Application information.</p></div></div><div class="settings-card about-card"><div><span class="setting-label">PolarB</span><span class="about-value">Android Music Player</span></div><div><span class="setting-label">App version</span><span class="about-value">1.0.0</span></div><div><span class="setting-label">Music engine</span><span class="about-value">InnerTube migration · in progress</span></div></div></section>
  </div>
-</div>
+</section>
 <div class="toast" id="toast"></div>
 <script src="js/part-01.js"></script>
 <script src="js/part-02.js"></script>
